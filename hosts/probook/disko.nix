@@ -15,7 +15,7 @@
   disko.devices.disk.main = {
     type = "disk";
     # Find it on the installer with: ls -l /dev/disk/by-id | grep nvme
-    device = "/dev/disk/by-id/nvme-SK_hynix_PC801_HFS001TEJ9X101N_SNC4N494810304B58";
+    device = "/dev/disk/by-id/nvme-MTFDKBA512TGW-1BP1AABHA_UUNWL0173L8ATM";
     content = {
       type = "gpt";
       partitions = {
