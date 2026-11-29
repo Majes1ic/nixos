@@ -76,6 +76,15 @@
           };
           modules = [ ./hosts/zbook ];
         };
+
+        probook = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = {
+            inherit self inputs username;
+            hostname = "probook";
+          };
+          modules = [ ./hosts/probook ];
+        };
       };
 
       packages.x86_64-linux.installer =
