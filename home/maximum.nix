@@ -113,10 +113,6 @@
     };
   };
 
-  xdg.configFile = {
-    "jellyfin-mpv-shim/mpv.conf".source = config.xdg.configFile."mpv/mpv.conf".source;
-  };
-
   programs.mangohud = {
     enable = true;
     settings = {
