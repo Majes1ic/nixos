@@ -3,11 +3,38 @@
   pkgs,
   config,
   username,
+  hostname,
   ...
 }:
 let
   inherit (config.custom.virtualisation) vmVariant;
   mod = if vmVariant then "ALT" else "SUPER";
+
+  # The desktop is the only host with the three-monitor + Nvidia setup;
+  # laptops (zbook, probook) get the plain internal-panel config.
+  isDesktop = hostname == "maximum";
+
+  # Nerd Font glyphs written as \uXXXX escapes so they survive copy/paste and
+  # editors that strip private-use characters (Nix strings have no \u escape,
+  # so go through JSON). Browse codepoints at https://www.nerdfonts.com/cheat-sheet
+  icon = hex: builtins.fromJSON ''"\u${hex}"'';
+
+  monitorsLua =
+    if isDesktop then
+      ''
+        hl.monitor({ output = "HDMI-A-1", mode = "3840x2160@120", position = "1920x0", scale = 1 })
+        hl.monitor({ output = "DP-2",     mode = "2560x1440@75",  position = "0x2160", scale = 1 })
+        hl.monitor({ output = "DP-3",     mode = "2560x1440@360", position = "2560x2160", scale = 1 })
+      ''
+    else
+      ''
+        -- Internal laptop panel. Check the name with `hyprctl monitors`.
+        -- Scale 1 matches the desktop look; try 1.25 / 1.5 if it's too small.
+        hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1 })
+      '';
+
+  # hyprlock: empty = render on every monitor (DP-3 only exists on the desktop)
+  lockMonitor = if isDesktop then "DP-3" else "";
 in
 {
   # use package from hyprland flake
@@ -120,9 +147,7 @@ in
         ------------------
         ---- MONITORS ----
         ------------------
-        hl.monitor({ output = "HDMI-A-1", mode = "3840x2160@120", position = "1920x0", scale = 1 })
-        hl.monitor({ output = "DP-2",     mode = "2560x1440@75",  position = "0x2160", scale = 1 })
-        hl.monitor({ output = "DP-3",     mode = "2560x1440@360", position = "2560x2160", scale = 1 })
+        ${monitorsLua}
 
         -------------------
         ---- AUTOSTART ----
@@ -281,6 +306,24 @@ in
         -- Move/resize windows by dragging (old `bindm`)
         hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
         hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+        --------------------------------
+        ---- VOLUME / BRIGHTNESS KEYS --
+        --------------------------------
+        -- VERIFY: `locked` (works on lockscreen) and `repeating` (hold to repeat)
+        -- are assumed to be the Lua names of the old bindl / bindel flags.
+        local wpctl = "${lib.getExe' pkgs.wireplumber "wpctl"}"
+        local brightnessctl = "${lib.getExe pkgs.brightnessctl}"
+        local held = { locked = true, repeating = true }
+
+        hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(wpctl .. " set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), held)
+        hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(wpctl .. " set-volume @DEFAULT_AUDIO_SINK@ 5%-"), held)
+        hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(wpctl .. " set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
+        hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd(wpctl .. " set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
+
+        -- -e4 = perceptual curve, -n2 = never go fully black
+        hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(brightnessctl .. " -e4 -n2 set 5%+"), held)
+        hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(brightnessctl .. " -e4 -n2 set 5%-"), held)
       '';
     };
 
@@ -318,11 +361,14 @@ in
     };
 
     # Setting env vars for Nvidia as per wiki. Set in uwsm/env conf as this is recommended
-    xdg.configFile."uwsm/env".text = ''
-      export LIBVA_DRIVER_NAME=nvidia
-      export __GLX_VENDOR_LIBRARY_NAME=nvidia
-      export NVD_BACKEND=direct
-    '';
+    # (desktop only: the laptops are Intel-only, and these break GLX + VA-API there)
+    xdg.configFile."uwsm/env" = lib.mkIf isDesktop {
+      text = ''
+        export LIBVA_DRIVER_NAME=nvidia
+        export __GLX_VENDOR_LIBRARY_NAME=nvidia
+        export NVD_BACKEND=direct
+      '';
+    };
 
     # Portal acts as medium for interactions between hyprland and backend services
     xdg.portal = {
@@ -419,6 +465,9 @@ in
         #clock,
         #cpu,
         #memory,
+        #pulseaudio,
+        #backlight,
+        #battery,
         #tray {
           background: #000000;
           padding: 0 10px;
@@ -435,11 +484,44 @@ in
         };
 
         cpu = {
-          format = " {usage}%";
+          format = "${icon "f2db"} {usage}%";
         };
 
         memory = {
-          format = " {percentage}%";
+          format = "${icon "efc5"} {percentage}%";
+        };
+
+        pulseaudio = {
+          format = "{icon} {volume}%";
+          format-muted = "${icon "f026"} muted";
+          format-icons.default = [
+            (icon "f027")
+            (icon "f028")
+          ];
+          scroll-step = 5;
+          on-click = "pavucontrol";
+        };
+
+        # only shown on hosts that have a backlight / battery
+        backlight = {
+          format = "${icon "f185"} {percent}%";
+          scroll-step = 5;
+        };
+
+        battery = {
+          format = "{icon} {capacity}%";
+          format-charging = "${icon "f0e7"} {capacity}%";
+          format-icons = map icon [
+            "f244"
+            "f243"
+            "f242"
+            "f241"
+            "f240"
+          ];
+          states = {
+            warning = 30;
+            critical = 15;
+          };
         };
 
         tray = {
@@ -459,10 +541,15 @@ in
         ];
         modules-center = [ "clock" ];
         modules-right = [
+          "pulseaudio"
+        ]
+        ++ lib.optionals (!isDesktop) [ "backlight" ]
+        ++ [
           "cpu"
           "memory"
-          "tray"
-        ];
+        ]
+        ++ lib.optionals (!isDesktop) [ "battery" ]
+        ++ [ "tray" ];
       };
     };
 
@@ -587,7 +674,7 @@ in
 
 
       background {
-        monitor = DP-3
+        monitor = ${lockMonitor}
         path = /home/tom/Pictures/wallpaper-0.png
         blur_passes = 3
       }
@@ -600,7 +687,7 @@ in
         position = 0, -100
       }
       input-field {
-        monitor = DP-3
+        monitor = ${lockMonitor}
         size = 200, 50
         outline_thickness = 2
         dots_size = 0.3
