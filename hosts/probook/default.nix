@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  username,
   ...
 }:
 {
@@ -53,6 +54,10 @@
     lm_sensors
     brightnessctl
   ];
+
+  # Let brightnessctl write the backlight without sudo (udev rule + video group)
+  services.udev.packages = [ pkgs.brightnessctl ];
+  users.users.${username}.extraGroups = [ "video" ];
 
   # No networking.hostId needed: that's only required for ZFS.
   # No networking.hostName either, assuming modules/core sets it from the
