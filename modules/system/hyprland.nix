@@ -4,6 +4,7 @@
   config,
   username,
   hostname,
+  inputs,
   ...
 }:
 let
@@ -284,7 +285,7 @@ in
         -- old `movetoworkspacesilent` dispatcher name, not a confirmed field.
         hl.bind(modShift .. " + D", hl.dsp.window.move({ workspace = "special:social", silent = true }))
 
-        hl.bind(modShift .. " + S", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"))
+        hl.bind(modShift .. " + S", hl.dsp.exec_cmd("hyprscreenshot --notify"))
 
         hl.bind(mod .. " + G", hl.dsp.focus({ workspace = "name:game" }))
         hl.bind(modShift .. " + G", hl.dsp.window.move({ workspace = "name:game" }))
@@ -702,7 +703,7 @@ in
     '';
 
     home.packages = with pkgs; [
-      hyprshot
+      inputs.hyprscreenshot.packages.${pkgs.stdenv.hostPlatform.system}.hyprscreenshot
       hyprlock
       brightnessctl
     ];

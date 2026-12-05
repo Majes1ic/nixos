@@ -27,6 +27,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    hyprscreenshot.url = "github:hyprwm/hyprscreenshot";
+
     #    hyprland = {
     #      url = "github:hyprwm/Hyprland";
     #      inputs.nixpkgs.follows = "nixpkgs";
