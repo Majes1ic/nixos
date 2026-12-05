@@ -29,6 +29,11 @@
 
     hyprscreenshot.url = "github:hyprwm/hyprscreenshot";
 
+    nvf = {
+      url = "github:NotAShelf/nvf";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     #    hyprland = {
     #      url = "github:hyprwm/Hyprland";
     #      inputs.nixpkgs.follows = "nixpkgs";
@@ -88,6 +93,13 @@
           modules = [ ./hosts/probook ];
         };
       };
+
+      # Standalone Neovim with the same config the hosts use: `nix run .#nvim`
+      packages.x86_64-linux.nvim =
+        (inputs.nvf.lib.neovimConfiguration {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          modules = [ ./home/programs/nvf/config.nix ];
+        }).neovim;
 
       packages.x86_64-linux.installer =
         (nixpkgs.lib.nixosSystem {

@@ -6,6 +6,7 @@
 {
   imports = [
     ./core.nix
+    ./programs/nvf
   ];
 
   home.packages = with pkgs; [
@@ -22,28 +23,6 @@
     wl-clipboard
     tor-browser
   ];
-
-  programs.neovim = {
-    enable = true;
-    defaultEditor = true;
-    withRuby = false;
-    withPython3 = false;
-
-    extraPackages = with pkgs; [
-      # Runtime dependencies
-      fzf
-      lua-language-server
-      nixd
-      nil
-      stylua
-      nixfmt
-      ripgrep
-      gnumake
-      gcc
-      luajit
-      tree-sitter
-    ];
-  };
 
   programs.firefox = {
     enable = true;

@@ -7,6 +7,7 @@
 {
   imports = [
     ./core.nix
+    ./programs/nvf
     ./programs/vscode.nix
     ./programs/alacritty.nix
   ];
@@ -69,29 +70,6 @@
         };
       })
     ];
-
-  programs.neovim = {
-    enable = true;
-    defaultEditor = true;
-    withRuby = false;
-    withPython3 = false;
-
-    extraPackages = with pkgs; [
-      # Runtime dependencies
-      fzf
-      lua-language-server
-      nixd
-      nil
-      stylua
-      nixfmt
-      ripgrep
-      gnumake
-      gcc
-      luajit
-      tree-sitter
-    ];
-  };
-  xdg.configFile."nvim/init.lua".enable = lib.mkForce false;
 
   programs.claude-code = {
     enable = true;
