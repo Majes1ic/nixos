@@ -19,6 +19,21 @@
     ];
   };
 
+  # Includes the embedded MongoDB, so the controller is stopped for a
+  # consistent copy (APs keep working while it's down).
+  custom.backups.unifi = {
+    paths = [ "/var/lib/unifi" ];
+    exclude = [
+      "/var/lib/unifi/logs"
+      "/var/lib/unifi/run"
+    ];
+    stopServices = [ "unifi.service" ];
+    restore.pathOwnership."/var/lib/unifi" = {
+      user = "unifi";
+      group = "unifi";
+    };
+  };
+
   custom.services.caddy.virtualHosts."unifi.494203.xyz".extraConfig = ''
     reverse_proxy https://localhost:8443 {
       transport http {

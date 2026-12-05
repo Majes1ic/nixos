@@ -31,32 +31,9 @@
 
   #force zfs root pool's during early boot
   boot.zfs.forceImportRoot = false;
-  boot.zfs.pools.homelab-zpool.devNodes = "/dev/disk/by-label/homelab-zpool";
   boot.zfs.pools.homelab-zpool-1.devNodes = "/dev/disk/by-id";
-  boot.zfs.extraPools = [
-    "homelab-zpool"
-    "homelab-zpool-1"
-  ];
-
-  fileSystems."/" = {
-    device = "/dev/disk/by-label/homelab-nixos";
-    fsType = "ext4";
-  };
-
-  fileSystems."/boot" = {
-    device = "/dev/disk/by-label/homelaboot";
-    fsType = "vfat";
-    options = [ "umask=0077" ];
-  };
-
-  # fileSystems."/data" = {
-  #   device = "/dev/disk/by-label/Mercury";
-  #   #fsType = "ext4";
-  # };
-  # fileSystems."/mnt/Gemini" = {
-  #   device = "/dev/disk/by-label/Gemini";
-  #   #fsType = "ext4";
-  # };
+  # Disks, filesystems and ZFS datasets are described in ./disko.nix; the pool
+  # is imported because its datasets are in fileSystems.
 
   #enables trimming
   services.fstrim.enable = true;

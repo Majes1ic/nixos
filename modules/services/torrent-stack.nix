@@ -78,6 +78,65 @@ in
     reverse_proxy localhost:${toString ports.bazarr}
   '';
 
+  # *arr configs are SQLite, so each service is stopped for its (seconds-long)
+  # backup. Cached posters and logs are skipped. seerr and prowlarr are
+  # DynamicUser services whose state is in /var/lib/private.
+  custom.backups = {
+    seerr = {
+      paths = [ "/var/lib/private/jellyseerr" ];
+      exclude = [
+        "/var/lib/private/jellyseerr/config/logs"
+        "/var/lib/private/jellyseerr/config/cache"
+      ];
+      stopServices = [ "seerr.service" ];
+    };
+
+    radarr = {
+      paths = [ "/var/lib/radarr" ];
+      exclude = [
+        "/var/lib/radarr/.config/Radarr/MediaCover"
+        "/var/lib/radarr/.config/Radarr/logs"
+      ];
+      stopServices = [ "radarr.service" ];
+      restore.pathOwnership."/var/lib/radarr" = {
+        user = "radarr";
+        group = "radarr";
+      };
+    };
+
+    sonarr = {
+      paths = [ "/var/lib/sonarr" ];
+      exclude = [
+        "/var/lib/sonarr/.config/NzbDrone/MediaCover"
+        "/var/lib/sonarr/.config/NzbDrone/logs"
+      ];
+      stopServices = [ "sonarr.service" ];
+      restore.pathOwnership."/var/lib/sonarr" = {
+        user = "sonarr";
+        group = "sonarr";
+      };
+    };
+
+    prowlarr = {
+      paths = [ "/var/lib/private/prowlarr" ];
+      exclude = [ "/var/lib/private/prowlarr/logs" ];
+      stopServices = [ "prowlarr.service" ];
+    };
+
+    bazarr = {
+      paths = [ "/var/lib/bazarr" ];
+      exclude = [
+        "/var/lib/bazarr/log"
+        "/var/lib/bazarr/cache"
+      ];
+      stopServices = [ "bazarr.service" ];
+      restore.pathOwnership."/var/lib/bazarr" = {
+        user = "bazarr";
+        group = "bazarr";
+      };
+    };
+  };
+
   users.groups.media = { };
   users.users.${username}.extraGroups = [ "media" ];
 

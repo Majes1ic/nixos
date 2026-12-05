@@ -32,6 +32,18 @@
     ];
   };
 
+  # calibre-web's app.db (users, settings, shelves). The Calibre library itself
+  # is wherever it was configured in the web UI; if that's under /data/media
+  # it is intentionally not backed up.
+  custom.backups.calibre-web = {
+    paths = [ "/var/lib/calibre-web" ];
+    stopServices = [ "calibre-web.service" ];
+    restore.pathOwnership."/var/lib/calibre-web" = {
+      user = "calibre-web";
+      group = "calibre-web";
+    };
+  };
+
   custom.services.caddy.virtualHosts."books.494203.xyz".extraConfig = ''
     reverse_proxy http://localhost:9088
   '';

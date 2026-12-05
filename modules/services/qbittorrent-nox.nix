@@ -83,6 +83,17 @@ in
     wantedBy = [ "multi-user.target" ];
   };
 
+  # Settings + fastresume data (the torrent list). Downloads are not backed up.
+  custom.backups.qbittorrent-nox = {
+    paths = [ "/var/lib/qbittorrent-nox" ];
+    exclude = [ "/var/lib/qbittorrent-nox/qBittorrent/data/logs" ];
+    stopServices = [ "qbittorrent-nox.service" ];
+    restore.pathOwnership."/var/lib/qbittorrent-nox" = {
+      user = "qbittorrent-nox";
+      group = "qbittorrent-nox";
+    };
+  };
+
   systemd.tmpfiles.rules = [
     "d /data/torrents 0755 qbittorrent-nox qbittorrent-nox - -"
   ];

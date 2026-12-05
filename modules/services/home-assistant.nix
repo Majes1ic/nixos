@@ -1,4 +1,15 @@
+{ config, lib, ... }:
 {
+  # Only while Home Assistant is enabled (it's currently disabled)
+  custom.backups.home-assistant = lib.mkIf config.services.home-assistant.enable {
+    paths = [ config.services.home-assistant.configDir ];
+    stopServices = [ "home-assistant.service" ];
+    restore.pathOwnership.${config.services.home-assistant.configDir} = {
+      user = "hass";
+      group = "hass";
+    };
+  };
+
   services.home-assistant = {
     enable = false;
     extraPackages =

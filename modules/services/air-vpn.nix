@@ -8,4 +8,7 @@
     accessibleFrom = [ "127.0.0.1" ];
     namespaceAddress = "192.168.15.1";
   };
+
+  # The AirVPN WireGuard config lives in /etc/wireguard, which is covered by
+  # the host-keys backup in hosts/homelab/default.nix.
 }

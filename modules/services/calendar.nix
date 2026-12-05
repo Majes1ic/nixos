@@ -11,6 +11,15 @@
     };
   };
 
+  # Plain files, safe to copy while running
+  custom.backups.radicale = {
+    paths = [ "/var/lib/radicale" ];
+    restore.pathOwnership."/var/lib/radicale" = {
+      user = "radicale";
+      group = "radicale";
+    };
+  };
+
   custom.services.caddy.virtualHosts."calendar.494203.xyz".extraConfig = ''
     reverse_proxy localhost:5232
   '';

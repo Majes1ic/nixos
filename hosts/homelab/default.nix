@@ -1,7 +1,8 @@
-{ lib, ... }:
+{ lib, username, ... }:
 {
   imports = [
     ./hardware-configuration.nix
+    ./disko.nix
     ../../modules/core
 
     ../../modules/hardware/nvidia1060.nix
@@ -11,7 +12,7 @@
     ../../modules/system/virtualisation.nix
     (lib.modules.importApply ../../modules/system/ssh.nix { desktop = false; })
 
-    #../../modules/services/backup.nix
+    ../../modules/services/backups.nix
     ../../modules/services/caddy.nix
     ../../modules/services/jellyfin.nix
     ../../modules/services/immich.nix
@@ -38,6 +39,34 @@
     #../../modules/services/teamspeak3.nix
     #../../modules/services/dashy.nix
   ];
+
+  custom.services.backups = {
+    server.enable = true;
+    # Template: enable once secrets/resticRemoteRepository.age (the friend's
+    # repo URL) exists.
+    remoteCopy.enable = false;
+    # TODO: create an Uptime Kuma "Push" monitor (heartbeat interval 26h) and
+    # paste its URL here without the "?status=..." part.
+    uptimeKumaPushUrl = null;
+  };
+
+  # VM definitions and networks; disk images are excluded
+  custom.backups.libvirt = {
+    paths = [ "/var/lib/libvirt" ];
+    exclude = [ "/var/lib/libvirt/images" ];
+  };
+
+  # Secrets that live outside agenix and can't be regenerated. The host key is
+  # also what decrypts every agenix secret on this machine.
+  custom.backups.host-keys = {
+    paths = [
+      "/etc/ssh/ssh_host_ed25519_key"
+      "/etc/ssh/ssh_host_ed25519_key.pub"
+      "/etc/wireguard"
+      "/home/${username}/.wireguard"
+    ];
+    restore.removeExisting = false;
+  };
 
   networking.hostId = "d48f462c";
   networking.firewall.defaultInterfaces = [ "enp34s0" ];

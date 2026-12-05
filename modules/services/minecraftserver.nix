@@ -41,6 +41,30 @@
     };
   };
 
+  # Game server backup pattern: stop the server so the world is flushed and
+  # consistent, back up, start it again (only if it was running). Each server
+  # is its own job, so the downtime is just that server's backup.
+  # For a server that must stay up, drop stopServices and use RCON instead:
+  #   preBackupScript = ''
+  #     ${pkgs.mcrcon}/bin/mcrcon -p "$(cat /run/agenix/rcon)" "save-off" "save-all flush"
+  #     sleep 5
+  #   '';
+  #   postBackupScript = ''
+  #     ${pkgs.mcrcon}/bin/mcrcon -p "$(cat /run/agenix/rcon)" "save-on"
+  #   '';
+  custom.backups.minecraft-gregtech = {
+    paths = [ "/data/services/minecraft/gregtech" ];
+    exclude = [
+      "/data/services/minecraft/gregtech/logs"
+      "/data/services/minecraft/gregtech/crash-reports"
+    ];
+    stopServices = [ "minecraft-gregtech.service" ];
+    restore.pathOwnership."/data/services/minecraft/gregtech" = {
+      user = "minecraft";
+      group = "minecraft";
+    };
+  };
+
   # opening minecraft port for friends
   networking.firewall.interfaces."wg-discord".allowedTCPPorts = [ 25565 ];
 

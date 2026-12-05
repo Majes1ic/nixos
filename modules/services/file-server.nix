@@ -18,6 +18,24 @@
     "d /var/cache/filebrowser 0755 filebrowser filebrowser -"
   ];
 
+  custom.backups.filebrowser = {
+    paths = [
+      "/var/lib/filebrowser"
+      "/data/srv/caddyfileserver"
+    ];
+    stopServices = [ "filebrowser.service" ];
+    restore.pathOwnership = {
+      "/var/lib/filebrowser" = {
+        user = "filebrowser";
+        group = "filebrowser";
+      };
+      "/data/srv/caddyfileserver" = {
+        user = "filebrowser";
+        group = "filebrowser";
+      };
+    };
+  };
+
   custom.services.caddy.virtualHosts."files.494203.xyz".extraConfig = ''
     reverse_proxy http://localhost:8099
   '';

@@ -15,4 +15,17 @@ in
   "porkbunVars.age".publicKeys = [
     homelab
   ];
+
+  # Restic backups (modules/services/backups.nix, see docs/backups.md).
+  # Consider adding your personal SSH key here too, otherwise these can only
+  # be decrypted with homelab's host key, which you lose with the machine.
+  # Repo password for the local repo and the off-site copy
+  "resticPassword.age".publicKeys = [ homelab ];
+  # rest:http://homelab:<pw>@127.0.0.1:8000/homelab/
+  "resticRepository.age".publicKeys = [ homelab ];
+  # htpasswd lines (bcrypt) for the REST server users homelab and josh
+  "resticHtpasswd.age".publicKeys = [ homelab ];
+  # rest:http://<user>:<pw>@<friend-wg-ip>:<port>/<user>/ (from the friend).
+  # Only needed once custom.services.backups.remoteCopy.enable = true.
+  "resticRemoteRepository.age".publicKeys = [ homelab ];
 }
