@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   config,
   ...
@@ -89,6 +90,11 @@
       luajit
       tree-sitter
     ];
+  };
+  xdg.configFile."nvim/init.lua".enable = lib.mkForce false;
+
+  programs.claude-code = {
+    enable = true;
   };
 
   programs.firefox = {
