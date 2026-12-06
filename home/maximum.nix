@@ -9,6 +9,7 @@
     ./core.nix
     ./programs/nvf
     ./programs/jellyfin-mpv-shim.nix
+    ./programs/claude-code.nix
     ./programs/vscode.nix
     ./programs/alacritty.nix
   ];
@@ -70,18 +71,6 @@
         };
       })
     ];
-
-  programs.claude-code = {
-    enable = true;
-    settings = {
-      theme = "auto";
-      permissions.deny = [
-        "Bash(sudo:*)"
-        "Bash(nixos-rebuild switch:*)"
-        "Bash(rm -rf:*)"
-      ];
-    };
-  };
 
   programs.firefox = {
     enable = true;

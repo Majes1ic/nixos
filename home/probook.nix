@@ -8,6 +8,7 @@
     ./core.nix
     ./programs/nvf
     ./programs/jellyfin-mpv-shim.nix
+    ./programs/claude-code.nix
   ];
 
   home.packages = with pkgs; [
