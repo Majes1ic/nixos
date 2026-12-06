@@ -56,10 +56,13 @@ in
 
     lineNumberMode = "number";
     searchCase = "smart"; # ignorecase + smartcase
-    preventJunkFiles = false; # keep neovim's default swap/backup behaviour
+    # false turns on swap, backup and writebackup; backup is forced back off
+    # below to match plain Neovim (no file~ copies left next to saved files)
+    preventJunkFiles = false;
 
     options = {
       mouse = "a";
+      backup = lib.mkForce false;
       spelllang = "en_gb";
 
       # UI
