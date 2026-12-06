@@ -59,6 +59,35 @@
   services.udev.packages = [ pkgs.brightnessctl ];
   users.users.${username}.extraGroups = [ "video" ];
 
+  # wg-home: the router is the hub of 10.0.1.0/24; only that subnet goes through
+  # the tunnel. The router needs a peer with this laptop's public key and
+  # allowed-address 10.0.1.11/32.
+  networking.wg-quick.interfaces.wg-home = {
+    address = [ "10.0.1.11/24" ];
+    autostart = true;
+    privateKeyFile = "/home/${username}/.wireguard/private";
+    peers = [
+      {
+        publicKey = "RZu9z1llyyWIb/Bn4oxde299W1J0ZUIrGY5HZX2OgFI=";
+        allowedIPs = [ "10.0.1.0/24" ];
+        endpoint = "hh90a7hr8zt.sn.mynetname.net:51820";
+        # Keeps the tunnel open through NAT on other networks
+        persistentKeepalive = 25;
+      }
+    ];
+  };
+  # At boot Wi-Fi often isn't up yet, so the endpoint can't be resolved; keep
+  # retrying instead of staying down
+  systemd.services.wg-quick-wg-home.serviceConfig = {
+    Restart = "on-failure";
+    RestartSec = 30;
+  };
+
+  programs.zsh.shellAliases = {
+    wg-home-up = "sudo systemctl start wg-quick-wg-home";
+    wg-home-down = "sudo systemctl stop wg-quick-wg-home";
+  };
+
   # No networking.hostId needed: that's only required for ZFS.
   # No networking.hostName either, assuming modules/core sets it from the
   # `hostname` specialArg like it does for maximum.
