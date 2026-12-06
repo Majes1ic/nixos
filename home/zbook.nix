@@ -7,6 +7,7 @@
   imports = [
     ./core.nix
     ./programs/nvf
+    ./programs/jellyfin-mpv-shim.nix
   ];
 
   home.packages = with pkgs; [
@@ -16,7 +17,6 @@
     lua
     qpwgraph
     lazygit
-    jellyfin-mpv-shim
     easyeffects
     yazi
     chatterino7

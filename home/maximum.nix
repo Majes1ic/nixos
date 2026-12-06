@@ -8,6 +8,7 @@
   imports = [
     ./core.nix
     ./programs/nvf
+    ./programs/jellyfin-mpv-shim.nix
     ./programs/vscode.nix
     ./programs/alacritty.nix
   ];
@@ -26,7 +27,6 @@
       #zed-editor
       #      gnomeExtensions.easyeffects-preset-selector
       easyeffects
-      jellyfin-mpv-shim
       #jellyfin-media-player
       lazygit
       #bottles
