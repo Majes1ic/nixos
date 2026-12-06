@@ -6,7 +6,7 @@
 #   /data/services/valheim/saves    worlds, admin/ban lists (backed up)
 #
 # Lives in the `services` dataset (hosts/homelab/disko.nix). No password: the
-# server isn't public and the firewall only lets in the LAN and wg-discord.
+# server isn't public and the firewall only lets in wg-discord.
 {
   lib,
   pkgs,
@@ -92,14 +92,11 @@ in
     };
   };
 
-  # LAN (enp34s0) and wg-discord. Friends over the internet would also need
-  # UDP 2456-2457 forwarded on the router.
-  networking.firewall.interfaces = lib.genAttrs [ "enp34s0" "wg-discord" ] (_: {
-    allowedUDPPorts = [
-      port
-      (port + 1)
-    ];
-  });
+  # Only reachable over wg-discord (not the LAN or the internet)
+  networking.firewall.interfaces.wg-discord.allowedUDPPorts = [
+    port
+    (port + 1)
+  ];
 
   # Stopped during the backup so the world is saved and consistent. The game
   # files are skipped: steamcmd downloads them again.
