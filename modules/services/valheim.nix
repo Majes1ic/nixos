@@ -14,7 +14,11 @@
 }:
 let
   serverName = "Tom's Valheim";
+  # Must match the world's file names (<worldName>.db / .fwl in saves/worlds_local)
   worldName = "Homelab";
+  # Standby: only runs after `sudo systemctl start valheim`. Set true to start
+  # it at boot (and on every deploy).
+  autoStart = false;
   port = 2456; # uses UDP port and port + 1
 
   # Mods: unzip BepInExPack_Valheim (Thunderstore) into serverDir, put mod DLLs
@@ -67,7 +71,7 @@ in
 
   systemd.services.valheim = {
     description = "Valheim dedicated server";
-    wantedBy = [ "multi-user.target" ];
+    wantedBy = lib.optional autoStart "multi-user.target";
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
     unitConfig.RequiresMountsFor = [ dataDir ];
