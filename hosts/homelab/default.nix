@@ -45,9 +45,8 @@
     # Template: enable once secrets/resticRemoteRepository.age (the friend's
     # repo URL) exists.
     remoteCopy.enable = false;
-    # TODO: create an Uptime Kuma "Push" monitor (heartbeat interval 26h) and
-    # paste its URL here without the "?status=..." part.
-    uptimeKumaPushUrl = null;
+    # Uptime Kuma "Homelab backups" push monitor (heartbeat interval 26h)
+    uptimeKumaPushUrl = "https://status.494203.xyz/api/push/x00l00PIRx5Z5vZbXntpSuSXV8FO8DC8";
   };
 
   # VM definitions and networks; disk images are excluded
