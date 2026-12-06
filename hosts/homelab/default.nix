@@ -27,6 +27,7 @@
     ../../modules/services/binary_cache.nix
     ../../modules/services/memos.nix
     #../../modules/services/minecraftserver.nix
+    ../../modules/services/valheim.nix
     ../../modules/services/uptime-kuma.nix
     ../../modules/services/torrent-stack.nix
     #../../modules/services/matrix-tuwunel.nix

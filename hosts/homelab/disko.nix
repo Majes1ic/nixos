@@ -140,9 +140,13 @@ in
             inherit mountOptions;
           };
 
+          # Game servers and other service data; each one is a plain folder
+          # (e.g. /data/services/valheim) unless it needs its own tuning.
           "services" = {
             type = "zfs_fs";
+            mountpoint = "/data/services";
             options.compression = "zstd";
+            inherit mountOptions;
           };
           "services/minecraft" = {
             type = "zfs_fs";
