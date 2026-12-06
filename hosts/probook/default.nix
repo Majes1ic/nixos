@@ -59,9 +59,9 @@
   services.udev.packages = [ pkgs.brightnessctl ];
   users.users.${username}.extraGroups = [ "video" ];
 
-  # wg-home: the router is the hub of 10.0.1.0/24; only that subnet goes through
-  # the tunnel. The router needs a peer with this laptop's public key and
-  # allowed-address 10.0.1.11/32.
+  # wg-home: the router is the hub of 10.0.1.0/24; only that subnet and the
+  # home LAN go through the tunnel. The router needs a peer with this laptop's
+  # public key and allowed-address 10.0.1.11/32.
   networking.wg-quick.interfaces.wg-home = {
     address = [ "10.0.1.11/24" ];
     autostart = true;
@@ -69,7 +69,10 @@
     peers = [
       {
         publicKey = "RZu9z1llyyWIb/Bn4oxde299W1J0ZUIrGY5HZX2OgFI=";
-        allowedIPs = [ "10.0.1.0/24" ];
+        allowedIPs = [
+          "10.0.1.0/24"
+          "192.168.88.0/24" # home LAN
+        ];
         endpoint = "hh90a7hr8zt.sn.mynetname.net:51820";
         # Keeps the tunnel open through NAT on other networks
         persistentKeepalive = 25;
