@@ -19,16 +19,14 @@
     ];
   };
 
-  # Includes the embedded MongoDB, so the controller is stopped for a
-  # consistent copy (APs keep working while it's down).
+  # data/ holds everything: the embedded MongoDB, system.properties, the
+  # keystore and UniFi's own autobackups. The other dirs in /var/lib/unifi are
+  # empty mount points the NixOS module bind-mounts over at start. The
+  # controller is stopped for a consistent copy (APs keep working meanwhile).
   custom.backups.unifi = {
-    paths = [ "/var/lib/unifi" ];
-    exclude = [
-      "/var/lib/unifi/logs"
-      "/var/lib/unifi/run"
-    ];
+    paths = [ "/var/lib/unifi/data" ];
     stopServices = [ "unifi.service" ];
-    restore.pathOwnership."/var/lib/unifi" = {
+    restore.pathOwnership."/var/lib/unifi/data" = {
       user = "unifi";
       group = "unifi";
     };
