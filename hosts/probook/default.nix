@@ -75,6 +75,14 @@
         persistentKeepalive = 25;
       }
     ];
+    # Split DNS: only *.lan names go to the router; everything else keeps
+    # using the current network's DNS, so a stalled tunnel can't break all
+    # lookups (or the re-resolving of the router's DDNS name).
+    postUp = ''
+      ${pkgs.systemd}/bin/resolvectl dns wg-home 10.0.1.1
+      ${pkgs.systemd}/bin/resolvectl domain wg-home '~lan'
+      ${pkgs.systemd}/bin/resolvectl default-route wg-home false
+    '';
   };
   # At boot Wi-Fi often isn't up yet, so the endpoint can't be resolved; keep
   # retrying instead of staying down
