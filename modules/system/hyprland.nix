@@ -267,6 +267,8 @@ in
         hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
         hl.bind(modShift .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 
+        hl.bind(mod .. " + CTRL + L", hl.dsp.exec_cmd("loginctl lock-session"))
+
         hl.bind(modShiftCtrl .. " + Q", hl.dsp.exec_cmd("loginctl terminate-session \"$XDG_SESSION_ID\""))
 
         -- VERIFY: no documented example for relative monitor focus.
@@ -649,10 +651,16 @@ in
     };
 
     # Hyprpaper needs a config file otherwise it core dumps
+    # hyprpaper >= 0.8 syntax: one wallpaper block per monitor, empty = all
     xdg.configFile."hypr/hyprpaper.conf".text = ''
-      ipc=true
-      preload = /home/tom/Pictures/wallpaper-0.png
-      wallpaper = , /home/tom/Pictures/wallpaper-0.png
+      ipc = true
+      splash = false
+
+      wallpaper {
+        monitor =
+        path = /home/tom/Pictures/wallpaper-0.png
+        fit_mode = cover
+      }
     '';
 
     systemd.user.services.hyprpaper = {
