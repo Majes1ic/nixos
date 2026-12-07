@@ -36,6 +36,17 @@ let
 
   # hyprlock: empty = render on every monitor (DP-3 only exists on the desktop)
   lockMonitor = if isDesktop then "DP-3" else "";
+
+  # Succeeds when no charger is connected. Checks every mains/USB supply
+  # rather than a fixed name, since that differs between laptops (AC, ADP1...).
+  onBattery = pkgs.writeShellScript "on-battery" ''
+    for s in /sys/class/power_supply/*; do
+      case "$(cat "$s/type")" in
+        Mains|USB) [ "$(cat "$s/online" 2>/dev/null)" = 1 ] && exit 1 ;;
+      esac
+    done
+    exit 0
+  '';
 in
 {
   # use package from hyprland flake
@@ -165,6 +176,9 @@ in
         hl.config({
             input = {
                 accel_profile = "flat",
+                touchpad = {
+                    natural_scroll = true, -- content follows fingers, like a phone
+                },
             },
             -- VERIFY: assuming "cursor" still nests under hl.config() the same
             -- way it did as a top-level hyprlang category.
@@ -339,27 +353,44 @@ in
           after_sleep_cmd = "hyprctl dispatch dpms on"; # to avoid having to press a key twice to turn on the display.
         };
 
-        listener = [
-          # FOR LAPTOP
-          #{
-          #  timeout = 150; # 2.5min.
-          #  on-timeout = "brightnessctl -s set 10"; # set monitor backlight to minimum, avoid 0 on OLED monitor.
-          #  on-resume = "brightnessctl -r"; # monitor backlight restore.
-          #}
-          {
-            timeout = 600; # 10min
-            on-timeout = "loginctl lock-session"; # lock screen when timeout has passed
-          }
-          {
-            timeout = 900; # 15min
-            on-timeout = "hyprctl dispatch dpms off"; # screen off when timeout has passed
-            on-resume = "hyprctl dispatch dpms on && brightnessctl -r"; # screen on when activity is detected after timeout has fired.
-          }
-          {
-            timeout = 1800; # 30min
-            on-timeout = "systemctl suspend"; # suspend pc
-          }
-        ];
+        listener =
+          if isDesktop then
+            [
+              {
+                timeout = 600; # 10min
+                on-timeout = "loginctl lock-session"; # lock screen when timeout has passed
+              }
+              {
+                timeout = 900; # 15min
+                on-timeout = "hyprctl dispatch dpms off"; # screen off when timeout has passed
+                on-resume = "hyprctl dispatch dpms on"; # screen on when activity is detected after timeout has fired.
+              }
+              {
+                timeout = 1800; # 30min
+                on-timeout = "systemctl suspend"; # suspend pc
+              }
+            ]
+          else
+            [
+              {
+                timeout = 240; # 4min
+                on-timeout = "brightnessctl -s set 10%"; # dim as a warning before locking
+                on-resume = "brightnessctl -r"; # restore previous brightness
+              }
+              {
+                timeout = 300; # 5min
+                on-timeout = "loginctl lock-session";
+              }
+              {
+                timeout = 330; # 5.5min
+                on-timeout = "hyprctl dispatch dpms off";
+                on-resume = "hyprctl dispatch dpms on && brightnessctl -r";
+              }
+              {
+                timeout = 900; # 15min, only on battery so plugged-in downloads/ssh keep running
+                on-timeout = "${onBattery} && systemctl suspend";
+              }
+            ];
       };
     };
 

@@ -12,8 +12,22 @@
       wget
       nerd-fonts.fira-code
       btop
-      git
     ];
+  };
+
+  programs.git = {
+    enable = true;
+    settings.user = {
+      name = "Majes1ic";
+      email = "tom.awdry8@gmail.com";
+    };
+  };
+
+  # `gh auth login` once per machine; gh then acts as git's credential
+  # helper so HTTPS pushes to GitHub just work.
+  programs.gh = {
+    enable = true;
+    gitCredentialHelper.enable = true;
   };
 
   fonts.fontconfig.enable = true;
