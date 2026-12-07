@@ -37,6 +37,20 @@ let
   # hyprlock: empty = render on every monitor (DP-3 only exists on the desktop)
   lockMonitor = if isDesktop then "DP-3" else "";
 
+  # With the Lua config, `hyprctl dispatch` takes a Lua dispatcher expression;
+  # the old `hyprctl dispatch dpms off` form errors out and does nothing.
+  dpmsOff = "hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'";
+  dpmsOn = "hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'";
+
+  # Halve the current brightness (saving it for `brightnessctl -r`). A fixed
+  # target like 10% would brighten the screen when it's already set lower.
+  dimScreen = pkgs.writeShellScript "dim-screen" ''
+    b=${lib.getExe pkgs.brightnessctl}
+    cur=$($b get)
+    half=$((cur / 2))
+    $b -s set $((half > 0 ? half : 1))
+  '';
+
   # Succeeds when no charger is connected. Checks every mains/USB supply
   # rather than a fixed name, since that differs between laptops (AC, ADP1...).
   onBattery = pkgs.writeShellScript "on-battery" ''
@@ -350,7 +364,7 @@ in
         general = {
           lock_cmd = "pidof hyprlock || hyprlock"; # avoid starting multiple hyprlock instances.
           before_sleep_cmd = "loginctl lock-session"; # lock before suspend.
-          after_sleep_cmd = "hyprctl dispatch dpms on"; # to avoid having to press a key twice to turn on the display.
+          after_sleep_cmd = "${dpmsOn}"; # to avoid having to press a key twice to turn on the display.
         };
 
         listener =
@@ -362,8 +376,8 @@ in
               }
               {
                 timeout = 900; # 15min
-                on-timeout = "hyprctl dispatch dpms off"; # screen off when timeout has passed
-                on-resume = "hyprctl dispatch dpms on"; # screen on when activity is detected after timeout has fired.
+                on-timeout = "${dpmsOff}"; # screen off when timeout has passed
+                on-resume = "${dpmsOn}"; # screen on when activity is detected after timeout has fired.
               }
               {
                 timeout = 1800; # 30min
@@ -374,7 +388,7 @@ in
             [
               {
                 timeout = 240; # 4min
-                on-timeout = "brightnessctl -s set 10%"; # dim as a warning before locking
+                on-timeout = "${dimScreen}"; # dim as a warning before locking
                 on-resume = "brightnessctl -r"; # restore previous brightness
               }
               {
@@ -383,8 +397,8 @@ in
               }
               {
                 timeout = 330; # 5.5min
-                on-timeout = "hyprctl dispatch dpms off";
-                on-resume = "hyprctl dispatch dpms on && brightnessctl -r";
+                on-timeout = "${dpmsOff}";
+                on-resume = "${dpmsOn} && brightnessctl -r";
               }
               {
                 timeout = 900; # 15min, only on battery so plugged-in downloads/ssh keep running
