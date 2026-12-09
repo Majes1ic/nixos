@@ -89,6 +89,8 @@
     # allowedUDPPorts = [ 51820 ];
     interfaces.wg-air.allowedTCPPorts = [ 36780 ];
     interfaces.wg-air.allowedUDPPorts = [ 36780 ];
+    # SSH from the home LAN (wg-home already allows 22 via defaultInterfaces)
+    interfaces.enp3s0.allowedTCPPorts = [ 22 ];
   };
 
   programs.zsh.shellAliases = {
