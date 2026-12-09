@@ -42,6 +42,7 @@
 
   users.users.${username}.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHZ6ElOfDAOSAuRKSh8TOGmg9QQFbb1YLz5nRNZYCFqL one"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICr5cEtrhk3j6mIbmas/ZnG8zZatmrndCkE2MxGBKONM tom@probook"
   ];
   users.users.root.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPcz8AAM0lFLJU3xNTaAOpK9HX/oDR92jC5tPOdpKsbh homelab-rootkey"
