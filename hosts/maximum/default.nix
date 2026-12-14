@@ -54,30 +54,10 @@
       ];
     };
 
-    wg-home = {
-      address = [ "10.0.1.10/24" ];
-      autostart = true;
-      privateKeyFile = "/home/${username}/.wireguard/private";
-
-      peers = [
-        #  {
-        #    # laptop
-        #    publicKey = "nlXSThJ4KDhpaEVeDgkvKyL5kopIgMqs2rmdg5VnmnU=";
-        #    allowedIPs = [ "10.0.1.11/32" ];
-        #  }
-        #  {
-        #    # phone
-        #    publicKey = "xDDnUvzTcSGA4htsmYBSQykgLVv/MCEUwEKc+IOoL3w=";
-        #    allowedIPs = [ "10.0.1.3/32" ];
-        #  }
-        {
-          publicKey = "RZu9z1llyyWIb/Bn4oxde299W1J0ZUIrGY5HZX2OgFI=";
-          allowedIPs = [ "10.0.1.0/24" ];
-          endpoint = "hh90a7hr8zt.sn.mynetname.net:51820";
-          persistentKeepalive = 60;
-        }
-      ];
-    };
+    # No wg-home here: maximum is always on the home LAN, and being on the
+    # tunnel too made replies to VPN clients (e.g. the probook) leave the
+    # wrong way. VPN clients reach it at 192.168.88.44 via the router, like
+    # homelab.
 
     wg-air = {
       configFile = "/etc/wireguard/AirVPN_Swiss_Maximum.conf";
@@ -89,21 +69,17 @@
     # allowedUDPPorts = [ 51820 ];
     interfaces.wg-air.allowedTCPPorts = [ 36780 ];
     interfaces.wg-air.allowedUDPPorts = [ 36780 ];
-    # SSH from the home LAN (wg-home already allows 22 via defaultInterfaces)
-    interfaces.enp3s0.allowedTCPPorts = [ 22 ];
   };
 
   programs.zsh.shellAliases = {
     wg-discord-up = "sudo systemctl start wg-quick-wg-discord";
     wg-discord-down = "sudo systemctl stop wg-quick-wg-discord";
-    wg-home-up = "sudo systemctl start wg-quick-wg-home";
-    wg-home-down = "sudo systemctl stop wg-quick-wg-home";
     wg-air-up = "sudo systemctl start wg-quick-wg-air";
     wg-air-down = "sudo systemctl stop wg-quick-wg-air";
   };
 
   networking.hostId = "150ce5b1";
-  networking.firewall.defaultInterfaces = [ "wg-home" ];
+  networking.firewall.defaultInterfaces = [ "enp3s0" ];
   system.stateVersion = "23.05";
 
   #temp beamMP
