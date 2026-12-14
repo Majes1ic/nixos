@@ -841,34 +841,61 @@ in
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
+    # "clock-thin-soft": very large light-weight clock, small spaced-out date
+    # and a hairline password box over the lightly blurred wallpaper
     xdg.configFile."hypr/hyprlock.conf".text = ''
-
+      general {
+        hide_cursor = true
+      }
 
       background {
         monitor = ${lockMonitor}
-        path = /home/tom/Pictures/wallpaper-0.png
+        path = /home/${username}/Pictures/wallpaper-0.png
         blur_passes = 3
+        blur_size = 7
+        brightness = 0.55
       }
 
       label {
-        text = Beep Boop
-        font_size = 20
+        monitor = ${lockMonitor}
+        text = $TIME
+        font_family = FiraCode Nerd Font Light
+        font_size = 140
+        color = rgba(255, 255, 255, 0.95)
+        position = 0, 200
         halign = center
-        valign = top
-        position = 0, -100
+        valign = center
       }
+
+      label {
+        monitor = ${lockMonitor}
+        text = cmd[update:60000] date +"%A  %-d  %B" | tr '[:lower:]' '[:upper:]'
+        font_family = FiraCode Nerd Font Light
+        font_size = 14
+        color = rgba(255, 255, 255, 0.6)
+        position = 0, 70
+        halign = center
+        valign = center
+      }
+
       input-field {
         monitor = ${lockMonitor}
-        size = 200, 50
-        outline_thickness = 2
-        dots_size = 0.3
-        dots_spacing = 0.2
+        size = 240, 36
+        outline_thickness = 1
+        rounding = 0
+        outer_color = rgba(255, 255, 255, 0.35)
+        inner_color = rgba(0, 0, 0, 0.0)
+        font_color = rgb(255, 255, 255)
+        check_color = rgba(255, 255, 255, 0.9)
+        fail_color = rgb(255, 120, 120)
+        fail_text = $FAIL
+        dots_size = 0.15
+        dots_spacing = 0.5
         fade_on_empty = true
-        placeholder_text = <i>Enter password...</i>
-        hide_input = false
-        position = 0, 0
-        valign = center
+        placeholder_text =
+        position = 0, -30
         halign = center
+        valign = center
       }
     '';
 
