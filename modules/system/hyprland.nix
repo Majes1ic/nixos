@@ -231,6 +231,10 @@ in
         hl.config({
             input = {
                 accel_profile = "flat",
+                -- Held keys (e.g. backspace) start repeating sooner and faster
+                -- (defaults: 600ms delay, 25/s)
+                repeat_delay = 300,
+                repeat_rate = 50,
                 touchpad = {
                     natural_scroll = true, -- content follows fingers, like a phone
                 },
@@ -239,6 +243,12 @@ in
             -- way it did as a top-level hyprlang category.
             cursor = {
                 enable_hyprcursor = false,
+            },
+            -- Shorter workspace swipes: a full swipe is 100px of finger travel
+            -- (default 300) and 20% of it is enough to switch (default 50%)
+            gestures = {
+                workspace_swipe_distance = 100,
+                workspace_swipe_cancel_ratio = 0.2,
             },
             general = {
                 border_size = 2,
