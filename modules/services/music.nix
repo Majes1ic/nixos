@@ -22,13 +22,9 @@ in
         to = http_port;
       }
     ];
-    openVPNPorts = [
-      {
-        #public port for VPN can configure on air-vpn site
-        port = soul_port;
-        protocol = "both";
-      }
-    ];
+    # public port for VPN, configured on the AirVPN site
+    vpn.allowedTCPPorts = [ soul_port ];
+    vpn.allowedUDPPorts = [ soul_port ];
   };
 
   custom.services.caddy.virtualHosts."music.494203.xyz".extraConfig = ''

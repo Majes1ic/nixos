@@ -105,13 +105,9 @@ in
         to = port;
       }
     ];
-    openVPNPorts = [
-      {
-        #public port for VPN can configure on air-vpn site
-        port = 36780;
-        protocol = "both";
-      }
-    ];
+    # public port for VPN, configured on the AirVPN site
+    vpn.allowedTCPPorts = [ 36780 ];
+    vpn.allowedUDPPorts = [ 36780 ];
   };
   custom.services.caddy.virtualHosts."torrent.494203.xyz".extraConfig = ''
     reverse_proxy http://${config.vpnNamespaces.air-vpn.namespaceAddress}:${toString port}
