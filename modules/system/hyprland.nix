@@ -51,6 +51,44 @@ let
     $b -s set $((half > 0 ? half : 1))
   '';
 
+  # Play/pause media on a four-finger tap. Hyprland can only bind swipes and
+  # pinches, and libinput reports nothing at all for a quick multi-finger tap,
+  # so read the touchpad's raw evdev events: the kernel holds BTN_TOOL_QUADTAP
+  # while four fingers are down. Four fingers down and up within 1s, moving
+  # less than 5mm (the touchpad is 12 units/mm), is a tap; a four-finger swipe
+  # is just as quick but travels further. (evtest's output is fully buffered
+  # when piped, hence stdbuf.)
+  fourFingerTap = pkgs.writeShellScript "four-finger-tap" ''
+    dev=
+    for d in /sys/class/input/event*; do
+      if grep -qi touchpad "$d/device/name" 2>/dev/null; then
+        dev=/dev/input/''${d##*/}
+        break
+      fi
+    done
+    [ -n "$dev" ] || { echo "no touchpad found" >&2; exit 1; }
+
+    ${lib.getExe' pkgs.coreutils "stdbuf"} -oL ${lib.getExe pkgs.evtest} "$dev" \
+    | ${lib.getExe pkgs.gawk} '
+        {
+          if (!match($0, /^Event: time ([0-9.]+), .*\(([A-Z_]+)\), value (-?[0-9]+)/, m)) next
+          t = m[1]; code = m[2]; v = m[3] + 0
+        }
+        code == "ABS_X" { x = v }
+        code == "ABS_Y" { y = v }
+        quad && (code == "ABS_X" || code == "ABS_Y") {
+          d = (x - x0) ^ 2 + (y - y0) ^ 2
+          if (d > maxd) maxd = d
+        }
+        code == "BTN_TOOL_QUADTAP" && v == 1 { quad = 1; t0 = t; x0 = x; y0 = y; maxd = 0 }
+        code == "BTN_TOOL_QUADTAP" && v == 0 && quad {
+          quad = 0
+          if (t - t0 < 1.0 && maxd < 60 ^ 2)
+            system("${lib.getExe pkgs.playerctl} play-pause")
+        }
+      '
+  '';
+
   # Succeeds when no charger is connected. Checks every mains/USB supply
   # rather than a fixed name, since that differs between laptops (AC, ADP1...).
   onBattery = pkgs.writeShellScript "on-battery" ''
@@ -109,6 +147,9 @@ in
       (lib.getExe' pkgs.uwsm "fumon")
     ];
   };
+
+  # The four-finger-tap service reads the touchpad, which needs the input group
+  users.users.${username}.extraGroups = lib.mkIf (!isDesktop) [ "input" ];
 
   # automatically populate with primary user whilst still prompting for password
   services.getty = {
@@ -217,6 +258,9 @@ in
                 enabled = true,
             },
         })
+
+        -- Four-finger swipe left/right moves between workspaces
+        hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
 
         -- Bezier curves (same control points as before, re-expressed as point pairs)
         hl.curve("easeInOutQuart", { type = "bezier", points = { {0.76, 0}, {0.24, 1} } })
@@ -599,6 +643,21 @@ in
         ++ lib.optionals (!isDesktop) [ "battery" ]
         ++ [ "tray" ];
       };
+    };
+
+    systemd.user.services.four-finger-tap = lib.mkIf (!isDesktop) {
+      Unit = {
+        Description = "Play/pause media on a four-finger touchpad tap";
+        PartOf = [ "graphical-session.target" ];
+        After = [ "graphical-session.target" ];
+      };
+      Service = {
+        Slice = "background-graphical.slice";
+        ExecStart = fourFingerTap;
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
     };
 
     systemd.user.services.waybar = {
