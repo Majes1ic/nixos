@@ -78,12 +78,13 @@
         persistentKeepalive = 25;
       }
     ];
-    # Split DNS: only *.lan names go to the router; everything else keeps
+    # Split DNS: only *.lan and *.494203.xyz (homelab services, which the
+    # router resolves to LAN addresses) go to the router; everything else keeps
     # using the current network's DNS, so a stalled tunnel can't break all
     # lookups (or the re-resolving of the router's DDNS name).
     postUp = ''
       ${pkgs.systemd}/bin/resolvectl dns wg-home 10.0.1.1
-      ${pkgs.systemd}/bin/resolvectl domain wg-home '~lan'
+      ${pkgs.systemd}/bin/resolvectl domain wg-home '~lan' '~494203.xyz'
       ${pkgs.systemd}/bin/resolvectl default-route wg-home false
     '';
   };

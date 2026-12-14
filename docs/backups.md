@@ -46,7 +46,7 @@ format modes on homelab**; that file only generates `fileSystems`.
 | qbittorrent-nox | `/var/lib/qbittorrent-nox` | settings and torrent list, stopped |
 | filebrowser | `/var/lib/filebrowser`, `/data/srv/caddyfileserver` | stopped |
 | calibre-web | `/var/lib/calibre-web` | app DB only, stopped |
-| unifi | `/var/lib/unifi` | includes the embedded MongoDB, stopped |
+| unifi | `/var/lib/unifi/data` | includes the embedded MongoDB, stopped |
 | memos, trilium | `/var/lib/memos`, `/var/lib/trilium` | stopped |
 | uptime-kuma, seerr, prowlarr | `/var/lib/private/…` | DynamicUser, stopped |
 | radarr, sonarr, bazarr | `/var/lib/…` | MediaCover and logs excluded, stopped |
@@ -54,7 +54,8 @@ format modes on homelab**; that file only generates `fileSystems`.
 | nix-serve | `/var/cache-priv-key.pem` | binary cache signing key |
 | libvirt | `/var/lib/libvirt` | VM disk images excluded |
 | host-keys | SSH host key, `/etc/wireguard`, `~tom/.wireguard` | the SSH host key decrypts all agenix secrets |
-| home-assistant | its configDir | only while HA is enabled |
+| valheim | `/data/services/valheim/saves` | world saves, stopped |
+| home-assistant | its configDir | only while HA is enabled (currently off) |
 
 Not backed up: the rest of `/data/media`, caches, Caddy certificates,
 Redis, bentopdf (stateless), and home directories.
@@ -212,54 +213,8 @@ Once Josh sends his wg IP, port and credentials:
 
 ## Restoring
 
-### Interactive helper
-
-```sh
-sudo backup-restore
-```
-
-1. Pick the local repo or the off-site copy (the latter once remote copy is
-   enabled).
-2. Pick a backup and a snapshot.
-3. Either restore into a new directory, which runs no hooks, or restore in
-   place. An in-place restore:
-   - stops the job's `stopServices`
-   - runs `preRestoreScript`
-   - empties the paths (unless `removeExisting = false`)
-   - restores and `chown`s per `pathOwnership`
-   - runs `postRestoreScript`
-   - starts the services again.
-
-Restore Immich as two jobs: `immich` (the library) first, then `immich-db`.
-The library is restored without wiping it first. The `immich-db` post-restore
-script loads
-`/var/backup/immich-db/immich.sql` into Postgres, with the search_path fix
-from Immich's docs. Afterwards, run Immich's "Generate Thumbnails" and
-"Transcode Videos" jobs.
-
-### By hand
-
-```sh
-sudo restic-local snapshots --tag memos
-sudo restic-local restore latest --host homelab --tag memos --target /tmp/memos-restore
-sudo restic-local mount /mnt/restic      # browse everything
-sudo restic-offsite snapshots            # Josh's copy, once enabled
-```
-
-### Disaster recovery (homelab is gone)
-
-1. Reinstall NixOS. If the pools are lost too, recreate them (`disko.nix`
-   documents the layout).
-2. Restore the host keys first, so agenix works again:
-   ```sh
-   export RESTIC_REPOSITORY='rest:http://tom:<PW>@<JOSH_WG_IP>:<PORT>/tom/'   # or the local server
-   export RESTIC_PASSWORD='<REPO_PASSWORD>'
-   sudo -E restic restore latest --tag host-keys --target /
-   ```
-3. `nixos-rebuild switch --flake .#homelab`, then run `sudo backup-restore` for
-   each service. The off-site copy has `immich-db` but not the photo library.
-   If the local pool is gone, the photos have to come from elsewhere, such as
-   phones or another copy.
+See [restore.md](restore.md): restoring a whole service, single files,
+browsing old backups, and disaster recovery.
 
 ## Adding a backup
 
