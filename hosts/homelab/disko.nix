@@ -47,6 +47,13 @@ in
 {
   imports = [ inputs.disko.nixosModules.default ];
 
+  # Every mounted dataset below gets a fileSystems entry (zfsutil), so
+  # systemd mounts them. zfs-mount.service (`zfs mount -a`) would mount the
+  # same datasets in parallel at boot, and whichever loses fails with
+  # "dataset is busy". Datasets added here are mounted by their entries; a
+  # dataset created outside this file won't be mounted automatically.
+  systemd.services.zfs-mount.enable = false;
+
   disko.devices = {
     disk = {
       root = {
