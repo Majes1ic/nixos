@@ -534,46 +534,65 @@ in
     programs.waybar = {
       enable = true;
       systemd.enable = true;
+      # "bare-brackets": no bar background, just shadowed text over the
+      # wallpaper; [ bracketed ] groups split by /, and the active workspace
+      # as a solid inverted block
       style = ''
         * {
           border: none;
           border-radius: 0;
-          font-family: FiraCode Nerd Font Mono;
+          font-family: "FiraCode Nerd Font Mono";
+          font-size: 13px;
+          font-weight: bold;
           min-height: 0;
         }
 
         window#waybar {
-          background: #000000;
+          background: transparent;
           color: #ffffff;
+          /* heavy shadow instead of a background keeps it legible on any wallpaper */
+          text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.9);
         }
+
+        #workspaces { padding-left: 6px; }
 
         #workspaces button {
-          padding: 0 10px;
-          background: #000000;
-          color: #777777;  /* This is the default, unselected workspace color */
+          color: rgba(255, 255, 255, 0.35);
+          padding: 0 4px;
+          min-width: 0;
         }
 
+        #workspaces button:not(.empty) { color: rgba(255, 255, 255, 0.7); }
+
         #workspaces button.active {
-          color: #ffffff;  /* This makes the active workspace bright white */
-          font-weight: bold;  /* Makes the active workspace number bold */
+          color: #000000;
+          background: rgba(255, 255, 255, 0.9);
+          text-shadow: none;
         }
 
         #workspaces button:hover {
-          background: #1a1a1a;  /* Subtle background change on hover */
-          color: #ffffff;  /* Brightens the workspace number on hover */
+          background: rgba(0, 0, 0, 0.3);
+          box-shadow: none;
         }
 
-        #window,
-        #clock,
-        #cpu,
-        #memory,
-        #pulseaudio,
-        #backlight,
-        #battery,
-        #tray {
-          background: #000000;
-          padding: 0 10px;
+        #window { padding: 0 6px; font-weight: normal; }
+        window#waybar.empty #window { padding: 0; }
+
+        #custom-open, #custom-close, #custom-sep { color: rgba(255, 255, 255, 0.5); }
+        #custom-open  { padding: 0 4px 0 10px; }
+        #custom-close { padding: 0 10px 0 4px; }
+        #custom-sep   { padding: 0 2px; }
+
+        #clock, #pulseaudio, #backlight, #cpu, #memory, #battery, #tray {
+          padding: 0 5px;
         }
+
+        #battery.warning:not(.charging)  { color: #ffcc00; }
+        #battery.critical:not(.charging) { color: #ff3b3b; }
+        #pulseaudio.muted { color: rgba(255, 255, 255, 0.45); }
+
+        tooltip { background: rgba(0, 0, 0, 0.85); }
+        tooltip label { color: #ffffff; text-shadow: none; }
       '';
       settings.bar = {
         layer = "top";
@@ -582,7 +601,20 @@ in
 
         clock = {
           interval = 10;
-          format = "{:%a %d %m %H:%M}";
+          format = "{:%H:%M %a %d %b}";
+        };
+
+        "custom/open" = {
+          format = "[";
+          tooltip = false;
+        };
+        "custom/close" = {
+          format = "]";
+          tooltip = false;
+        };
+        "custom/sep" = {
+          format = "/";
+          tooltip = false;
         };
 
         cpu = {
@@ -631,7 +663,11 @@ in
           show-passive-items = true;
         };
 
-        "hyprland/workspaces" = { };
+        # Always show 1-9 on the laptop's single screen. Not on the desktop:
+        # with three monitors every bar would claim all nine.
+        "hyprland/workspaces" = lib.optionalAttrs (!isDesktop) {
+          persistent-workspaces."*" = 9;
+        };
         "hyprland/window" = {
           max-length = 60;
           separate-outputs = true;
@@ -639,19 +675,31 @@ in
 
         modules-left = [
           "hyprland/workspaces"
+          "custom/sep"
           "hyprland/window"
         ];
-        modules-center = [ "clock" ];
+        modules-center = [
+          "custom/open"
+          "clock"
+          "custom/close"
+        ];
+        # [ tray / pulseaudio / (backlight /) cpu / memory (/ battery) ]
         modules-right = [
-          "pulseaudio"
+          "custom/open"
         ]
-        ++ lib.optionals (!isDesktop) [ "backlight" ]
-        ++ [
-          "cpu"
-          "memory"
-        ]
-        ++ lib.optionals (!isDesktop) [ "battery" ]
-        ++ [ "tray" ];
+        ++ lib.intersperse "custom/sep" (
+          [
+            "tray"
+            "pulseaudio"
+          ]
+          ++ lib.optionals (!isDesktop) [ "backlight" ]
+          ++ [
+            "cpu"
+            "memory"
+          ]
+          ++ lib.optionals (!isDesktop) [ "battery" ]
+        )
+        ++ [ "custom/close" ];
       };
     };
 
