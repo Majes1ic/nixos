@@ -149,7 +149,7 @@
                     remote_system=$(ssh "root@$ip" readlink /run/current-system)
                     built_system=$(readlink "$remote_builds/result-$hostname")
                     nix copy --from "ssh://$ip" "$remote_system"
-                    dix "$remote_system" "$built_system"
+                    dix diff "$remote_system" "$built_system"
                   ''}
                 ''
               else
