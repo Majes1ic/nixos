@@ -7,6 +7,17 @@
 
       scrolling.history = 10000;
 
+      # Shift+Enter sends ESC+CR, so it inserts a newline in Claude Code's
+      # prompt instead of submitting. (Nix strings have no \u escape, so build
+      # the real control characters via JSON.)
+      keyboard.bindings = [
+        {
+          key = "Return";
+          mods = "Shift";
+          chars = builtins.fromJSON ''"\u001b\r"'';
+        }
+      ];
+
       window = {
         padding = {
           x = 6;

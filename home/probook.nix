@@ -9,10 +9,10 @@
     ./programs/nvf
     ./programs/jellyfin-mpv-shim.nix
     ./programs/claude-code.nix
+    ./programs/alacritty.nix
   ];
 
   home.packages = with pkgs; [
-    alacritty
     kitty
     discord
     lua
