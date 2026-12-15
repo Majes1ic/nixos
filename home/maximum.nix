@@ -10,6 +10,7 @@
     ./programs/nvf
     ./programs/jellyfin-mpv-shim.nix
     ./programs/claude-code.nix
+    ./programs/zellij.nix
     ./programs/alacritty.nix
   ];
 
