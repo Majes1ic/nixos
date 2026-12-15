@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   username,
@@ -34,6 +35,7 @@
   # Hardware
   hardware.enableRedistributableFirmware = true; # Wi-Fi, Bluetooth, audio firmware
   hardware.bluetooth.enable = true;
+  hardware.bluetooth.powerOnBoot = false; # turn on when needed (bluetoothctl power on)
   hardware.graphics = {
     enable = true;
     extraPackages = with pkgs; [
@@ -49,6 +51,52 @@
   services.fstrim.enable = true;
   services.fwupd.enable = true;
   zramSwap.enable = true;
+
+  # Let idle PCI devices (NVMe, Wi-Fi, unplugged ethernet...) runtime-suspend;
+  # several default to "on" here, which keeps them fully powered
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="pci", TEST=="power/control", ATTR{power/control}="auto"
+  '';
+
+  # Switch to power-saver once the battery drops to 40% while discharging, and
+  # back to balanced when the charger is reconnected. Only acts once per
+  # discharge, so manually picking another profile afterwards sticks, and it
+  # only reverts a switch it made itself.
+  systemd.services.battery-power-saver = {
+    description = "Switch to power-saver profile on low battery";
+    after = [ "power-profiles-daemon.service" ];
+    path = [ config.services.power-profiles-daemon.package ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      threshold=40
+      flag=/run/battery-power-saver
+
+      on_ac=0
+      capacity=
+      for s in /sys/class/power_supply/*; do
+        case "$(cat "$s/type")" in
+          Mains|USB) [ "$(cat "$s/online" 2>/dev/null)" = 1 ] && on_ac=1 ;;
+          Battery) capacity=$(cat "$s/capacity") ;;
+        esac
+      done
+      [ -n "$capacity" ] || exit 0
+
+      if [ "$on_ac" = 0 ] && [ "$capacity" -le "$threshold" ] && [ ! -e "$flag" ]; then
+        powerprofilesctl set power-saver
+        touch "$flag"
+      elif [ "$on_ac" = 1 ] && [ -e "$flag" ]; then
+        powerprofilesctl set balanced
+        rm -f "$flag"
+      fi
+    '';
+  };
+  systemd.timers.battery-power-saver = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "1min";
+      OnUnitActiveSec = "1min";
+    };
+  };
 
   environment.systemPackages = with pkgs; [
     lm_sensors
