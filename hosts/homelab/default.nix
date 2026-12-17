@@ -35,7 +35,7 @@
     ../../modules/services/calendar.nix
     ../../modules/services/trilium.nix
     ../../modules/services/pdf.nix
-    #../../modules/services/music.nix
+    ../../modules/services/music.nix
     #../../modules/services/matrix.nix
     #../../modules/services/teamspeak3.nix
     #../../modules/services/dashy.nix

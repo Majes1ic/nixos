@@ -128,7 +128,7 @@ in
     "d ${mediaDir}/movies 0775 root media - -"
     "d ${mediaDir}/shows 0775 root media - -"
     "d ${mediaDir}/books 0775 root media - -"
-    "d ${mediaDir}/music 0775 root media - -"
+    "d ${mediaDir}/music 2775 root media - -"
   ];
 
   networking.firewall.interfaces."${vpnNamespace}-br".allowedTCPPorts = [

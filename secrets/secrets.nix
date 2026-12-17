@@ -15,6 +15,8 @@ in
   "porkbunVars.age".publicKeys = [
     homelab
   ];
+  # slskd env file, see modules/services/music.nix
+  "musicVars.age".publicKeys = [ homelab ];
 
   # Restic backups (modules/services/backups.nix, see docs/backups.md).
   # Consider adding your personal SSH key here too, otherwise these can only
