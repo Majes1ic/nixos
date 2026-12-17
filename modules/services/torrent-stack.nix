@@ -9,7 +9,6 @@ let
   vpnNamespace = "air-vpn";
   ports = {
     seerr = 5055;
-    bazarr = 6767;
     radarr = 7878;
     sonarr = 8989;
     prowlarr = 9696;
@@ -69,15 +68,6 @@ in
     reverse_proxy ${config.vpnNamespaces."air-vpn".namespaceAddress}:${toString ports.prowlarr}
   '';
 
-  #subtitle manager
-  services.bazarr = {
-    enable = true;
-  };
-  systemd.services.bazarr.serviceConfig.SupplementaryGroups = [ "media" ];
-  custom.services.caddy.virtualHosts."bazarr.494203.xyz".extraConfig = ''
-    reverse_proxy localhost:${toString ports.bazarr}
-  '';
-
   # *arr configs are SQLite, so each service is stopped for its (seconds-long)
   # backup. Cached posters and logs are skipped. seerr and prowlarr are
   # DynamicUser services whose state is in /var/lib/private.
@@ -121,19 +111,6 @@ in
       paths = [ "/var/lib/private/prowlarr" ];
       exclude = [ "/var/lib/private/prowlarr/logs" ];
       stopServices = [ "prowlarr.service" ];
-    };
-
-    bazarr = {
-      paths = [ "/var/lib/bazarr" ];
-      exclude = [
-        "/var/lib/bazarr/log"
-        "/var/lib/bazarr/cache"
-      ];
-      stopServices = [ "bazarr.service" ];
-      restore.pathOwnership."/var/lib/bazarr" = {
-        user = "bazarr";
-        group = "bazarr";
-      };
     };
   };
 
