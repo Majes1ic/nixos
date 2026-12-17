@@ -24,6 +24,7 @@
     chatterino7
     wl-clipboard
     tor-browser
+    feishin # Navidrome/Jellyfin music player
   ];
 
   programs.firefox = {

@@ -52,6 +52,7 @@
         ];
     })
     halloy
+    feishin # Navidrome/Jellyfin music player
     bolt-launcher
   ];
 
