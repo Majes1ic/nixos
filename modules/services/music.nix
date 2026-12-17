@@ -52,7 +52,24 @@ in
       };
       # Sharing back is expected on Soulseek; many users won't upload to
       # people who share nothing. Mounted read-only by the module.
-      shares.directories = [ "${mediaDir}/music" ];
+      shares = {
+        directories = [ "${mediaDir}/music" ];
+        # re-scan every 6h (minutes) so beets imports get shared
+        cache.retention = 360;
+      };
+      # Lifespans in minutes; the defaults keep everything forever.
+      retention = {
+        # just the Downloads list in the web UI
+        transfers.download = {
+          succeeded = 1440; # 1 day
+          errored = 4320; # 3 days, to spot and retry failures
+          cancelled = 60;
+        };
+        # leftover partial files from failed/cancelled downloads
+        files.incomplete = 10080; # 7 days
+        # files.complete is deliberately unset: it would delete finished
+        # downloads that haven't been imported with beets yet.
+      };
     };
   };
 
@@ -108,6 +125,9 @@ in
       # musicbrainz is a plugin since beets 2.4 and has to be listed
       plugins = [
         "musicbrainz"
+        # second metadata source, no API key; better for new/small releases
+        # and still gives candidates when MusicBrainz is overloaded (503s)
+        "deezer"
         "fetchart"
         "embedart"
         "duplicates"
@@ -122,14 +142,17 @@ in
         synced = true;
         # never replace synced lyrics with plain ones
         keep_synced = true;
-        # LRCLIB and lrcmux have synced lyrics; Genius is a plain-text
-        # fallback. (Google needs an API key, so it's left out.)
+        # Only the synced sources. Genius (plain text) is left out because
+        # beets' shared built-in key is constantly rate limited (429s), and
+        # Google needs an API key.
         sources = [
           "lrclib"
           "lrcmux"
-          "genius"
         ];
       };
+      # Each candidate costs a full release lookup at MusicBrainz' 1 req/s
+      # limit; the right match is almost always in the top 3 (default 5).
+      musicbrainz.search_limit = 3;
       import = {
         # Soulseek downloads aren't seeded, so take them out of downloads
         move = true;
