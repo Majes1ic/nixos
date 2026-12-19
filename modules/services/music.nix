@@ -4,6 +4,11 @@
 #
 #   beet import /data/media/soulseek/downloads
 #
+# That also happens on its own: whenever slskd finishes an album folder, its
+# script hook touches ${importTrigger}, and the beets-import path unit runs
+# a quiet (strong matches only) MusicBrainz import of the downloads folder.
+# Anything it skips stays there for a manual `beet import`.
+#
 # Navidrome and Jellyfin stream the library from ${mediaDir}/music, and slskd
 # shares it back.
 #
@@ -17,6 +22,7 @@
 {
   config,
   lib,
+  pkgs,
   username,
   ...
 }:
@@ -25,6 +31,26 @@ let
   soulseekDir = "${mediaDir}/soulseek";
   downloadsDir = "${soulseekDir}/downloads";
   incompleteDir = "${soulseekDir}/incomplete";
+  # Touched by slskd when an album folder finishes. Hidden, so beets'
+  # default `ignore: [.*]` skips it.
+  importTrigger = "${downloadsDir}/.beets-import";
+
+  beet = lib.getExe' config.home-manager.users.${username}.programs.beets.package "beet";
+
+  # Quiet + MusicBrainz only, so unattended imports always get MusicBrainz
+  # tags. Loops if slskd finished another album during the run (the path
+  # unit can't re-trigger a service that's still running). The lock keeps
+  # it from overlapping a manual `beet-import`.
+  beetsImport = pkgs.writeShellScript "beets-import" ''
+    stamp() { ${pkgs.coreutils}/bin/stat -c %.9Y ${importTrigger}; }
+    while :; do
+      before=$(stamp)
+      ${beet} -P deezer import -q ${downloadsDir} || echo "beet exited with $?"
+      [ "$(stamp)" = "$before" ] && break
+      echo "more downloads finished during the import, running again"
+    done
+  '';
+  importLock = "/home/${username}/.config/beets/.import.lock";
 
   vpnNamespace = "air-vpn";
   vpnAddress = config.vpnNamespaces.${vpnNamespace}.namespaceAddress;
@@ -69,6 +95,15 @@ in
         files.incomplete = 10080; # 7 days
         # files.complete is deliberately unset: it would delete finished
         # downloads that haven't been imported with beets yet.
+      };
+      # Event hook: runs without a shell (executable + arglist), inside
+      # slskd's sandbox, where the downloads dir is writable.
+      integrations.scripts.beets_import = {
+        on = [ "DownloadDirectoryComplete" ];
+        run = {
+          executable = "${pkgs.coreutils}/bin/touch";
+          arglist = [ importTrigger ];
+        };
       };
     };
   };
@@ -168,11 +203,45 @@ in
     };
   };
 
+  # slskd finished an album -> quiet MusicBrainz import of the downloads
+  systemd.paths.beets-import = {
+    wantedBy = [ "paths.target" ];
+    pathConfig.PathChanged = importTrigger;
+  };
+  systemd.services.beets-import = {
+    description = "Import finished Soulseek downloads with beets";
+    environment.HOME = "/home/${username}";
+    serviceConfig = {
+      Type = "oneshot";
+      User = username;
+      UMask = "0002";
+      Nice = 10;
+      # waits for a manual beet-import to finish rather than overlapping it
+      ExecStart = "${pkgs.util-linux}/bin/flock ${importLock} ${beetsImport}";
+    };
+  };
+
+  # Manual import with the same lock as the service:
+  #   beet-import            (the downloads folder, interactive)
+  #   beet-import -s <dir>   (any `beet import` arguments)
+  environment.systemPackages = [
+    (pkgs.writeShellScriptBin "beet-import" ''
+      exec 9>${importLock}
+      if ! ${pkgs.util-linux}/bin/flock -n 9; then
+        echo "A background beets import is running; waiting for it to finish..."
+        ${pkgs.util-linux}/bin/flock 9
+      fi
+      if [ $# -eq 0 ]; then set -- ${downloadsDir}; fi
+      ${beet} import "$@"
+    '')
+  ];
+
   systemd.tmpfiles.rules = [
     # setgid so everything below stays in the media group
     "d ${soulseekDir} 2775 root media - -"
     "d ${downloadsDir} 2775 slskd media - -"
     "d ${incompleteDir} 2775 slskd media - -"
+    "f ${importTrigger} 0664 slskd media - -"
   ];
 
   custom.backups = {
