@@ -301,6 +301,8 @@ in
 
         hl.window_rule({ match = { class = "discord" }, workspace = "special:social silent" })
         hl.window_rule({ match = { class = "mumble" },  workspace = "special:social silent" })
+        -- desktop entry's StartupWMClass is app.fluxer.FluxerDesktop
+        hl.window_rule({ match = { class = ".*[Ff]luxer.*" }, workspace = "special:social silent" })
 
         -- VERIFY: old rule matched `content 3`; not confirmed whether the Lua
         -- match table wants the number 3 or a string like "game" here.
@@ -365,6 +367,9 @@ in
         hl.bind(modShift .. " + Space", hl.dsp.exec_cmd("uwsm app firefox.desktop"))
 
         hl.bind(mod .. " + D", hl.dsp.workspace.toggle_special("social"))
+        -- ...and start Fluxer if it isn't running (the rule above puts it in
+        -- social). No-op on hosts without Fluxer installed.
+        hl.bind(mod .. " + D", hl.dsp.exec_cmd("command -v fluxer-bin >/dev/null && ! pgrep -x fluxer >/dev/null && uwsm app app.fluxer.FluxerDesktop.desktop"))
         -- VERIFY: "silent" as a window.move() option field is inferred from the
         -- old `movetoworkspacesilent` dispatcher name, not a confirmed field.
         hl.bind(modShift .. " + D", hl.dsp.window.move({ workspace = "special:social", silent = true }))

@@ -25,6 +25,7 @@
     wl-clipboard
     tor-browser
     feishin # Navidrome/Jellyfin music player
+    fluxer-bin # chat; server (fluxer.908005.xyz) is added in-app, not configurable
   ];
 
   programs.firefox = {
