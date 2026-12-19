@@ -89,6 +89,19 @@ let
       '
   '';
 
+  # Launcher power entries: ask in a small fuzzel menu first, with Cancel
+  # selected, so a stray Enter in the launcher can't reboot/power off
+  powerAction = pkgs.writeShellScript "power-action" ''
+    case "$1" in
+      reboot) label="Reboot" ;;
+      poweroff) label="Shut down" ;;
+      *) exit 1 ;;
+    esac
+    choice=$(printf 'Cancel\n%s\n' "$label" \
+      | ${lib.getExe pkgs.fuzzel} --dmenu --lines 2 --prompt "$label? ")
+    [ "$choice" = "$label" ] && exec systemctl "$1"
+  '';
+
   # Succeeds when no charger is connected. Checks every mains/USB supply
   # rather than a fixed name, since that differs between laptops (AC, ADP1...).
   onBattery = pkgs.writeShellScript "on-battery" ''
@@ -488,12 +501,37 @@ in
       configPackages = [ pkgs.hyprland ];
     };
 
+    # Power options in the launcher. "restart" and "reboot" both find Reboot
+    # (generic name + keywords); "shutdown"/"poweroff" find Shut Down.
+    xdg.desktopEntries = {
+      reboot = {
+        name = "Reboot";
+        genericName = "Restart";
+        comment = "Restart the computer";
+        exec = "${powerAction} reboot";
+        icon = "system-reboot";
+        categories = [ "System" ];
+        settings.Keywords = "restart;reboot;";
+      };
+      shutdown = {
+        name = "Shut Down";
+        genericName = "Power Off";
+        comment = "Turn the computer off";
+        exec = "${powerAction} poweroff";
+        icon = "system-shutdown";
+        categories = [ "System" ];
+        settings.Keywords = "shutdown;poweroff;power off;turn off;";
+      };
+    };
+
     programs.fuzzel = {
       enable = true;
       settings = {
         main = {
           launch-prefix = "uwsm app --";
           terminal = "alacritty";
+          # also search Keywords=, so e.g. "restart" finds Reboot
+          fields = "filename,name,generic,keywords";
 
           # Width of the launcher window
           width = 50; # This is a percentage of screen width
@@ -515,7 +553,7 @@ in
           background = "00000088"; # Pure black, fully opaque
 
           # Text color for entries
-          text = "777777"; # Grey
+          text = "777777ff"; # Grey (fuzzel needs RRGGBBAA; 6 digits rejects the whole config)
 
           # Color of matching text when searching
           match = "ffffffff"; # Red to highlight matching characters
