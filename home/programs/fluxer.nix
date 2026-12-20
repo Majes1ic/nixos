@@ -3,7 +3,6 @@
 # Not a flake input: fetch the repo and import only the package file. Bump rev
 # and narHash together (`nix flake prefetch github:JManch/nixos/<rev>`); the
 # AppImage version and hash come from that rev's npins/sources.json.
-# The server (fluxer.908005.xyz) is added in-app, it isn't configurable.
 { pkgs, ... }:
 let
   src = builtins.fetchTree {
