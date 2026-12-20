@@ -12,6 +12,7 @@
     ./programs/claude-code.nix
     ./programs/zellij.nix
     ./programs/alacritty.nix
+    ./programs/fluxer.nix
   ];
 
   home.packages = with pkgs; [
@@ -53,7 +54,6 @@
     })
     halloy
     feishin # Navidrome/Jellyfin music player
-    fluxer-bin # chat; server (fluxer.908005.xyz) is added in-app, not configurable
     bolt-launcher
   ];
 

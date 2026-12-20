@@ -381,8 +381,10 @@ in
 
         hl.bind(mod .. " + D", hl.dsp.workspace.toggle_special("social"))
         -- ...and start Fluxer if it isn't running (the rule above puts it in
-        -- social). No-op on hosts without Fluxer installed.
-        hl.bind(mod .. " + D", hl.dsp.exec_cmd("command -v fluxer-bin >/dev/null && ! pgrep -x fluxer >/dev/null && uwsm app app.fluxer.FluxerDesktop.desktop"))
+        -- social). No-op on hosts without Fluxer installed. The process is
+        -- electron, so match on the asar path; [s] keeps the pattern from
+        -- matching this sh -c itself.
+        hl.bind(mod .. " + D", hl.dsp.exec_cmd("command -v fluxer >/dev/null && ! pgrep -f [s]hare/fluxer/app.asar >/dev/null && uwsm app app.fluxer.FluxerDesktop.desktop"))
         -- VERIFY: "silent" as a window.move() option field is inferred from the
         -- old `movetoworkspacesilent` dispatcher name, not a confirmed field.
         hl.bind(modShift .. " + D", hl.dsp.window.move({ workspace = "special:social", silent = true }))
