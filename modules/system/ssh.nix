@@ -32,7 +32,22 @@
     agentTimeout = "12h";
     extraConfig = ''
       AddKeysToAgent 12h
+
+      # MikroTik router (living room)
+      Host mikrotik
+        HostName 192.168.88.1
+        User claude
+        IdentityFile ~/.ssh/mikrotik_claude
+        IdentitiesOnly yes
     '';
+
+    knownHosts.mikrotik = {
+      hostNames = [
+        "mikrotik"
+        "192.168.88.1"
+      ];
+      publicKey = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDD1Jy1QV6lR5OR2dE3itskj1VTj/cQB+Z9zGasyf0FEnYBHK+vrdA3KY4szwpoVYg4YsxCvbY9tDx5qwTBnp4ElSLfMGS5UvTcclAs8icGR10epID50u2jTOeZTDV/DTT3dfHHlyvVN2Sikv3m2GYtBw5NkfEuh1/PAh5VABUb+1ZtMgv3Er3EFqeDpMm3GAo44nMXL222mhKbJVgcp+HpVV17n5wAmq3KLLtOhQjkwENC7naEjm1M7ms9r57JG5m+Hc+/gqUEz2H1XQSG9ub/gmjlzrnFLfnEZI5ICvKciy5VAs4RZLx1JhZ7e9TXC3hqgKvnWfWVqfvU/BxBNnM1";
+    };
   };
 
   networking.firewall.interfaces = {
