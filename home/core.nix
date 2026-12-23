@@ -44,6 +44,7 @@
 
     settings = {
       add_newline = false;
+      scan_timeout = 100; # ms, default 30
     };
   };
 }
