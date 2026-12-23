@@ -55,6 +55,8 @@ in
   programs.claude-code = {
     enable = true;
     settings = {
+      model = "claude-opus-5-6";
+
       # The -ansi themes use the terminal's own 16 colours, so Claude Code
       # sits on alacritty's transparent background instead of painting its own.
       theme = "dark-ansi";
