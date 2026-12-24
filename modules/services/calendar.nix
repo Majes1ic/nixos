@@ -1,12 +1,24 @@
+{ config, ... }:
 {
+  # `user:bcrypt` line. The user name must stay `tom`: calendars are stored
+  # under /tom/, and each user only sees their own.
+  age.secrets.radicaleHtpasswd = {
+    file = ../../secrets/radicaleHtpasswd.age;
+    owner = "radicale";
+    group = "radicale";
+  };
+
   services.radicale = {
     enable = true;
     settings = {
       server = {
-        hosts = [ "0.0.0.0:5232" ];
+        # Only reachable through Caddy
+        hosts = [ "127.0.0.1:5232" ];
       };
       auth = {
-        type = "none";
+        type = "htpasswd";
+        htpasswd_filename = config.age.secrets.radicaleHtpasswd.path;
+        htpasswd_encryption = "bcrypt";
       };
     };
   };
@@ -21,11 +33,6 @@
   };
 
   custom.services.caddy.virtualHosts."calendar.494203.xyz".extraConfig = ''
-    reverse_proxy localhost:5232
+    reverse_proxy 127.0.0.1:5232
   '';
-
-  networking.firewall.interfaces."wg-discord".allowedUDPPorts = [ 5232 ];
-  networking.firewall.interfaces."wg-discord".allowedTCPPorts = [
-    5232
-  ];
 }

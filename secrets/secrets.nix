@@ -18,6 +18,9 @@ in
   # slskd env file, see modules/services/music.nix
   "musicVars.age".publicKeys = [ homelab ];
 
+  # htpasswd line (bcrypt) for Radicale, see modules/services/calendar.nix
+  "radicaleHtpasswd.age".publicKeys = [ homelab ];
+
   # Restic backups (modules/services/backups.nix, see docs/backups.md).
   # Consider adding your personal SSH key here too, otherwise these can only
   # be decrypted with homelab's host key, which you lose with the machine.
