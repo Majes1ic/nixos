@@ -101,20 +101,28 @@ in
 
         The server follows nixos-unstable and now runs ${config.system.nixos.version}
         (the date in the version is the nixpkgs commit date). Its main software:
-        ${lib.concatMapStringsSep "\n" (p: "- ${lib.getName p} ${lib.getVersion p}") [
-          config.boot.kernelPackages.kernel
-          config.boot.zfs.package
-          config.services.caddy.package
-          config.services.home-assistant.package
-          config.services.immich.package
-          config.services.jellyfin.package
-          config.services.unifi.unifiPackage
-          config.services.grafana.package
-          config.services.ntfy-sh.package
-          pkgs.memos
-          pkgs.uptime-kuma
-          pkgs.openssh
-        ]}
+        ${
+          let
+            inherit (config) services;
+            # Only what is switched on, so the news is about what really runs
+            packages = [
+              config.boot.kernelPackages.kernel
+              config.boot.zfs.package
+            ]
+            ++ lib.optional services.openssh.enable services.openssh.package
+            ++ lib.optional services.caddy.enable services.caddy.package
+            ++ lib.optional services.home-assistant.enable services.home-assistant.package
+            ++ lib.optional services.immich.enable services.immich.package
+            ++ lib.optional services.jellyfin.enable services.jellyfin.package
+            ++ lib.optional services.calibre-web.enable services.calibre-web.package
+            ++ lib.optional services.unifi.enable services.unifi.unifiPackage
+            ++ lib.optional services.grafana.enable services.grafana.package
+            ++ lib.optional services.ntfy-sh.enable services.ntfy-sh.package
+            ++ lib.optional services.memos.enable services.memos.package
+            ++ lib.optional services.uptime-kuma.enable services.uptime-kuma.package;
+          in
+          lib.concatMapStringsSep "\n" (p: "- ${lib.getName p} ${lib.getVersion p}") packages
+        }
 
         Cover, most important first, and leave out anything with nothing to say:
         1. Security fixes that affect this software or NixOS itself, and whether
