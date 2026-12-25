@@ -3,6 +3,7 @@
   imports = [
     ./core.nix
     ./programs/nvf
+    ./programs/claude-code.nix
   ];
 
   home.packages = with pkgs; [
