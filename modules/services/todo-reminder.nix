@@ -1,6 +1,11 @@
 # Sends the open items of a Markdown to-do memo to ntfy every morning. Due dates
 # are written as `📅 YYYY-MM-DD` in the item.
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  username,
+  ...
+}:
 let
   todo-reminder = pkgs.writeShellApplication {
     name = "todo-reminder";
@@ -88,4 +93,18 @@ in
   };
   # Send a missed reminder after boot
   systemd.timers.todo-reminder.timerConfig.Persistent = true;
+
+  # Lets me resend the reminder after changing the list, without sudo:
+  # systemctl start todo-reminder
+  security.polkit.enable = true;
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.freedesktop.systemd1.manage-units" &&
+          action.lookup("unit") == "todo-reminder.service" &&
+          action.lookup("verb") == "start" &&
+          subject.user == "${username}") {
+        return polkit.Result.YES;
+      }
+    });
+  '';
 }
