@@ -107,18 +107,22 @@
   services.udev.packages = [ pkgs.brightnessctl ];
   users.users.${username}.extraGroups = [ "video" ];
 
-  # wg-home: the router is the hub of 10.0.1.0/24; only that subnet and the
+  # wg-home: the router is the hub of 10.4.4.0/24; only that subnet and the
   # home LAN go through the tunnel. The router needs a peer with this laptop's
-  # public key and allowed-address 10.0.1.11/32.
+  # public key and allowed-address 10.4.4.11/32.
   networking.wg-quick.interfaces.wg-home = {
-    address = [ "10.0.1.11/24" ];
+    address = [ "10.4.4.11/24" ];
     autostart = true;
     privateKeyFile = "/home/${username}/.wireguard/private";
     peers = [
       {
         publicKey = "RZu9z1llyyWIb/Bn4oxde299W1J0ZUIrGY5HZX2OgFI=";
+        # Not in agenix on purpose: this repo is public and age is not
+        # quantum-safe, which is what the preshared key is for. Copy it from
+        # the router by hand (root-only file).
+        presharedKeyFile = "/etc/wireguard/wg-home-psk";
         allowedIPs = [
-          "10.0.1.0/24"
+          "10.4.4.0/24"
           "192.168.88.0/24" # home LAN
         ];
         endpoint = "hh90a7hr8zt.sn.mynetname.net:51820";
@@ -131,7 +135,7 @@
     # using the current network's DNS, so a stalled tunnel can't break all
     # lookups (or the re-resolving of the router's DDNS name).
     postUp = ''
-      ${pkgs.systemd}/bin/resolvectl dns wg-home 10.0.1.1
+      ${pkgs.systemd}/bin/resolvectl dns wg-home 10.4.4.1
       ${pkgs.systemd}/bin/resolvectl domain wg-home '~lan' '~494203.xyz'
       ${pkgs.systemd}/bin/resolvectl default-route wg-home false
     '';
