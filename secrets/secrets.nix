@@ -21,6 +21,10 @@ in
   # htpasswd line (bcrypt) for Radicale, see modules/services/calendar.nix
   "radicaleHtpasswd.age".publicKeys = [ homelab ];
 
+  # env files, see modules/services/ntfy.nix and todo-reminder.nix
+  "ntfyVars.age".publicKeys = [ homelab ];
+  "todoReminderVars.age".publicKeys = [ homelab ];
+
   # Restic backups (modules/services/backups.nix, see docs/backups.md).
   # Consider adding your personal SSH key here too, otherwise these can only
   # be decrypted with homelab's host key, which you lose with the machine.

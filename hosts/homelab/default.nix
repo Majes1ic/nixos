@@ -33,6 +33,8 @@
     #../../modules/services/matrix-tuwunel.nix
     ../../modules/services/home-assistant.nix
     ../../modules/services/calendar.nix
+    ../../modules/services/ntfy.nix
+    ../../modules/services/todo-reminder.nix
     ../../modules/services/trilium.nix
     ../../modules/services/pdf.nix
     ../../modules/services/music.nix
