@@ -36,7 +36,7 @@ in
       enable = true;
       package = pkgs.caddy.withPlugins {
         plugins = [ "github.com/caddy-dns/porkbun@v0.3.1" ];
-        hash = "sha256-YwOZ6e/k4kHk1b88MOejEr0Oa610ogeGPZc0QJxfek8=";
+        hash = "sha256-HDHNqE+xe1gtBW38I5Lm/Hy5cYD4qOG4gMTIMOT2lvw=";
       };
       virtualHosts = mapAttrs (
         _: virtualHost:

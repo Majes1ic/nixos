@@ -63,6 +63,20 @@ let
   };
 in
 {
+  # beets needs discogs-client, which fails nixpkgs' check that pname matches the
+  # Python project name. Remove this once it builds without it.
+  nixpkgs.overlays = [
+    (_: prev: {
+      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+        (_: pyPrev: {
+          discogs-client = pyPrev.discogs-client.overridePythonAttrs {
+            pname = "python3-discogs-client";
+          };
+        })
+      ];
+    })
+  ];
+
   age.secrets.musicVars.file = ../../secrets/musicVars.age;
 
   # Soulseek client
