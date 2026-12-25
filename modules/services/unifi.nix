@@ -7,7 +7,6 @@
     mongodbPackage = pkgs.mongodb-7_0;
   };
 
-  networking.firewall.interfaces."enp43s0".allowedTCPPorts = [ 8443 ];
   networking.firewall = {
     # https://help.ubnt.com/hc/en-us/articles/218506997
     allowedTCPPorts = [

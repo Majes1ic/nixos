@@ -162,7 +162,6 @@
 
   networking.firewall.interfaces = {
     # wg-discord.allowedTCPPorts = [ 22 ];
-    wg-home.allowedTCPPorts = [ 9100 ];
     enp34s0.allowedTCPPorts = [ 9100 ];
   };
 

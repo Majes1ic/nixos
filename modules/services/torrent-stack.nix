@@ -27,7 +27,6 @@ in
   #collection manager
   services.radarr = {
     enable = true;
-    openFirewall = true;
   };
   systemd.services.radarr.serviceConfig.SupplementaryGroups = [ "media" ];
   custom.services.caddy.virtualHosts."radarr.494203.xyz".extraConfig = ''
