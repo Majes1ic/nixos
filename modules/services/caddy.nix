@@ -7,6 +7,16 @@
 let
   inherit (lib) mkOption mapAttrs types;
   cfg = config.custom.services.caddy;
+
+  # The homelab itself, the home LAN and wg-home
+  homeNetworks = [
+    "127.0.0.0/8"
+    "::1"
+    "192.168.88.0/24"
+    "10.4.4.0/24"
+  ];
+  # wg-discord
+  friendNetworks = [ "10.0.0.0/24" ];
 in
 {
   options.custom.services.caddy = {
@@ -15,7 +25,8 @@ in
       default = { };
       description = ''
         Wrapper for Caddy virtual host config that configures DNS ACME for each
-        endpoint
+        endpoint. Only home networks can connect, unless `friends = true` also
+        lets in wg-discord.
       '';
     };
   };
@@ -29,7 +40,7 @@ in
       };
       virtualHosts = mapAttrs (
         _: virtualHost:
-        virtualHost
+        removeAttrs virtualHost [ "friends" ]
         // {
           extraConfig = ''
             tls {
@@ -41,6 +52,12 @@ in
             }
             handle_errors {
               respond 404
+            }
+            @outside not remote_ip ${
+              toString (homeNetworks ++ lib.optionals (virtualHost.friends or false) friendNetworks)
+            }
+            respond @outside "Access denied" 403 {
+              close
             }
             ${virtualHost.extraConfig}
           '';

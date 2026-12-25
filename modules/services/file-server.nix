@@ -36,7 +36,10 @@
     };
   };
 
-  custom.services.caddy.virtualHosts."files.494203.xyz".extraConfig = ''
-    reverse_proxy http://localhost:8099
-  '';
+  custom.services.caddy.virtualHosts."files.494203.xyz" = {
+    friends = true;
+    extraConfig = ''
+      reverse_proxy http://localhost:8099
+    '';
+  };
 }

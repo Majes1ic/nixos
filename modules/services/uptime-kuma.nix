@@ -13,7 +13,10 @@
     stopServices = [ "uptime-kuma.service" ];
   };
 
-  custom.services.caddy.virtualHosts."status.494203.xyz".extraConfig = ''
-    reverse_proxy localhost:3001
-  '';
+  custom.services.caddy.virtualHosts."status.494203.xyz" = {
+    friends = true;
+    extraConfig = ''
+      reverse_proxy localhost:3001
+    '';
+  };
 }

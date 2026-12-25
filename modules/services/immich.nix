@@ -15,15 +15,12 @@ in
 
   services.postgresql.package = pkgs.postgresql_17;
 
-  custom.services.caddy.virtualHosts."photos.494203.xyz".extraConfig = ''
-    @block {
-      not remote_ip 192.168.88.0/24 10.4.4.0/24 10.0.88.0/24
-    }
-    respond @block "Access denied" 403 {
-      close
-    }
-    reverse_proxy http://localhost:2283
-  '';
+  custom.services.caddy.virtualHosts."photos.494203.xyz" = {
+    friends = true;
+    extraConfig = ''
+      reverse_proxy http://localhost:2283
+    '';
+  };
 
   # Two jobs so the small database can go off-site while the photo library
   # stays local only. Immich isn't stopped: pg_dump is a consistent snapshot

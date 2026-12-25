@@ -19,7 +19,10 @@
     wg-discord.allowedTCPPorts = [ 5000 ];
   };
 
-  custom.services.caddy.virtualHosts."http://binarycache.494203.xyz".extraConfig = ''
-    reverse_proxy localhost:5000
-  '';
+  custom.services.caddy.virtualHosts."http://binarycache.494203.xyz" = {
+    friends = true;
+    extraConfig = ''
+      reverse_proxy localhost:5000
+    '';
+  };
 }

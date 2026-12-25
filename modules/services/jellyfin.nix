@@ -33,7 +33,10 @@
     };
   };
 
-  custom.services.caddy.virtualHosts."jellyfin.494203.xyz".extraConfig = ''
-    reverse_proxy localhost:8096
-  '';
+  custom.services.caddy.virtualHosts."jellyfin.494203.xyz" = {
+    friends = true;
+    extraConfig = ''
+      reverse_proxy localhost:8096
+    '';
+  };
 }

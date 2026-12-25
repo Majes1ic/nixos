@@ -44,7 +44,10 @@
     };
   };
 
-  custom.services.caddy.virtualHosts."books.494203.xyz".extraConfig = ''
-    reverse_proxy http://localhost:9088
-  '';
+  custom.services.caddy.virtualHosts."books.494203.xyz" = {
+    friends = true;
+    extraConfig = ''
+      reverse_proxy http://localhost:9088
+    '';
+  };
 }

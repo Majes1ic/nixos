@@ -32,7 +32,10 @@
     };
   };
 
-  custom.services.caddy.virtualHosts."calendar.494203.xyz".extraConfig = ''
-    reverse_proxy 127.0.0.1:5232
-  '';
+  custom.services.caddy.virtualHosts."calendar.494203.xyz" = {
+    friends = true;
+    extraConfig = ''
+      reverse_proxy 127.0.0.1:5232
+    '';
+  };
 }

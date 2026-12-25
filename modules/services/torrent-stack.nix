@@ -20,9 +20,12 @@ in
     enable = true;
   };
   systemd.services.seerr.serviceConfig.SupplementaryGroups = [ "media" ];
-  custom.services.caddy.virtualHosts."jellyseerr.494203.xyz".extraConfig = ''
-    reverse_proxy localhost:${toString ports.seerr}
-  '';
+  custom.services.caddy.virtualHosts."jellyseerr.494203.xyz" = {
+    friends = true;
+    extraConfig = ''
+      reverse_proxy localhost:${toString ports.seerr}
+    '';
+  };
 
   #collection manager
   services.radarr = {
