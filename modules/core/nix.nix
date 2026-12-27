@@ -8,20 +8,7 @@
   ...
 }:
 {
-  nixpkgs = {
-    overlays = [
-      (final: prev: {
-        jellyfin-media-player = prev.jellyfin-media-player.override {
-          qtwebengine = final.libsForQt5.qtwebengine.overrideAttrs (old: {
-            meta = old.meta // {
-              knownVulnerabilities = [ ];
-            };
-          });
-        };
-      })
-    ];
-    config.allowUnfree = true;
-  };
+  nixpkgs.config.allowUnfree = true;
 
   nix = {
     # Allows referring to flakes with nixpkgs#flake
