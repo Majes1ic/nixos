@@ -32,6 +32,15 @@ changed since then is not in it.
 
 This is what you used for memos. It replaces the service's data with a backup.
 
+First save the current state, in case the rollback turns out to be a mistake:
+
+```sh
+sudo systemctl start restic-backups-memos
+sudo restic-local snapshots --tag memos   # note the ID you want
+```
+
+After that, `latest` is the state you are replacing, so paste an older ID below.
+
 ```sh
 sudo backup-restore
 ```
@@ -143,13 +152,16 @@ unmount. Put files back the same way as in [section 2](#2-restore-single-files).
 | calibre-web | `calibre-web` | App database only, not the books. |
 | filebrowser | `filebrowser` | Also includes the files in `/data/srv/caddyfileserver`. |
 | qbittorrent-nox | `qbittorrent-nox` | Settings and torrent list, not the downloads. |
-| radarr, sonarr, bazarr | same names | |
+| radarr, sonarr | same names | |
+| slskd | `slskd` | Settings and transfer history, not the downloads. |
+| navidrome | `navidrome` | Users, playlists, play counts. The artwork cache is rebuilt. |
+| beets | none | Library database and import log in `~tom/.config/beets`, not the music. |
 | prowlarr, seerr, uptime-kuma | `prowlarr`, `seerr`, `uptime-kuma` | Data is in `/var/lib/private/...`; no ownership fix needed. |
 | radicale | `radicale` | Not stopped during backup or restore. Stop it by hand first if you can. |
 | valheim | `valheim` | World saves only. |
-| libvirt | `libvirtd` | VM definitions and networks. **VM disk images are not backed up.** |
+| libvirt | `libvirtd` | VM definitions and networks. **VM disk images are not backed up, and an in-place restore deletes them**, so always restore into a separate directory if there are any. |
 | nix-serve | `nix-serve` | The binary cache signing key. Not wiped. |
-| host-keys | none | SSH host key and WireGuard keys. Not wiped. Only needed for disaster recovery; restoring it changes the machine's SSH identity. |
+| host-keys | none | SSH host key, WireGuard keys, and `/var/lib/nixos` (user/group IDs). Not wiped. Only needed for disaster recovery; restoring it changes the machine's SSH identity. |
 
 **Immich needs two restores, in this order:**
 
@@ -159,6 +171,7 @@ unmount. Put files back the same way as in [section 2](#2-restore-single-files).
    **Transcode Videos** (thumbnails and encoded videos aren't backed up).
 
 **Not backed up at all:** the rest of `/data/media` (films, shows, music),
+Minecraft worlds (`/data/services/minecraft`, `/data/media/minecraft_backups*`),
 caches, Caddy certificates (re-issued automatically), Redis, and home
 directories.
 
@@ -174,44 +187,87 @@ For when homelab's system disk died, or the machine is being rebuilt.
 
 ### If the data pool (`homelab-zpool-1`) survived
 
-The repo is just files on the pool, so you can read it directly without the
-REST server running.
+The repo is just files on the pool, so the installer can read it directly
+without the REST server. This path has not been rehearsed end to end.
 
-1. Reinstall NixOS on the system disk (the installer is fine for these steps).
-2. Import the pool and check the repo is there:
+1. Unplug the dead SSD (its partition IDs would clash), fit the new one, and
+   boot the installer USB (`nix build .#installer`) in UEFI mode.
+2. Partition the new SSD with the partition IDs from
+   `hosts/homelab/disko.nix`, so the config needs no edits. **This erases
+   `$DISK`**, so check it isn't a pool disk:
    ```sh
-   sudo zpool import -f homelab-zpool-1
-   sudo zfs mount -a
-   ls /data/backups/homelab          # should contain config, data/, snapshots/ ...
+   lsblk -o NAME,MODEL,SERIAL,SIZE
+   DISK=/dev/disk/by-id/ata-NEW_SSD
+   sgdisk --zap-all $DISK
+   sgdisk -n1:1M:+512M -t1:EF00 -u1:c796d851-fc7b-4f02-96bd-4782a0f77ca1 \
+          -n2:0:0      -t2:8300 -u2:b500b65c-f0c3-49ae-8830-59f9fe6db330 $DISK
+   udevadm settle
+   mkfs.vfat -F32 -n homelaboot $DISK-part1
+   mkfs.ext4 -L homelab-nixos $DISK-part2
+   mount $DISK-part2 /mnt
+   mkdir -p /mnt/boot
+   mount -o umask=0077 $DISK-part1 /mnt/boot
    ```
-3. Restore the host keys first. They decrypt every agenix secret, so nothing
-   else works until they are back:
+3. Import the pool under `/mnt`, and snapshot the repo so nothing below can
+   damage it:
    ```sh
-   nix shell nixpkgs#restic
-   sudo restic -r /data/backups/homelab restore latest \
-     --host homelab --tag host-keys --target /
+   zpool import -f -d /dev/disk/by-id -R /mnt homelab-zpool-1
+   ls /mnt/data/backups/homelab      # config, data, index, keys, snapshots...
+   zfs snapshot homelab-zpool-1/data/backups/homelab@before-rebuild
    ```
-   It asks for the repository password. (In the installer, the new system is
-   usually mounted at `/mnt`, so use `--target /mnt`.)
-4. Boot into the system and switch to the full config:
+4. Restore the host keys before installing. They decrypt every agenix secret,
+   including the login password. It asks for the repository password:
    ```sh
-   git clone https://github.com/Majes1ic/nixos ~/.config/nixos
-   sudo nixos-rebuild switch --flake ~/.config/nixos#homelab
+   nix shell nixpkgs#restic -c \
+     restic -r /mnt/data/backups/homelab --no-lock restore latest \
+     --host homelab --tag host-keys --target /mnt
    ```
-5. Restore each service with `sudo backup-restore` as in
-   [section 1](#1-restore-a-whole-service). Immich: library first, then
-   database.
+   Then check that the key matches the `homelab` line in `secrets/secrets.nix`,
+   and that the ID maps are there:
+   ```sh
+   ssh-keygen -y -f /mnt/etc/ssh/ssh_host_ed25519_key
+   ls /mnt/var/lib/nixos             # uid-map, gid-map...
+   ```
+   NixOS reuses the IDs in those maps, so files on the pool keep their owners.
+   Snapshots from before `/var/lib/nixos` was added (Dec 2026) don't have them.
+5. Install, then export the pool. Without the export homelab boots without
+   `/data`, because the config never force-imports it (fix:
+   `sudo zpool import -f homelab-zpool-1`, then reboot).
+   ```sh
+   nixos-install --flake github:Majes1ic/nixos#homelab --no-root-passwd
+   cd / && zpool export homelab-zpool-1 && reboot
+   ```
+6. Straight after the first boot, pause the backups. Otherwise the 03:00 run
+   backs up empty services and `latest` becomes an empty snapshot. Repeat this
+   if you reboot or switch before you've finished:
+   ```sh
+   sudo systemctl stop 'restic-backups-*.timer' restic-maintenance.timer
+   ```
+7. Restore each service with `sudo backup-restore` as in
+   [section 1](#1-restore-a-whole-service), without the save-first step. Skip
+   `immich` and `valheim` (their files are still on the pool) and `host-keys`
+   (already done), but do restore `immich-db`.
+8. Reboot, which starts everything and turns the timers back on. Check
+   `systemctl --failed` and each site, then run `backup-all`. After a few good
+   nights:
+   ```sh
+   sudo zfs destroy homelab-zpool-1/data/backups/homelab@before-rebuild
+   ```
+
+On different hardware, also check the network interface name (`enp34s0`) in
+`hosts/homelab/`, since the firewall only opens ports on that interface.
 
 ### If the pool is gone too
 
 Use the off-site copy on Josh's server. **This is not set up yet**
 (`remoteCopy.enable = false`), so until it is there is no copy outside
-homelab. Once it is, the steps are the same as above, except step 3 uses the
-off-site URL (keep it in your password manager too):
+homelab. Once it is, the steps are the same as above, except that you create a
+new pool instead of importing it (layout in `hosts/homelab/disko.nix`), restore
+`valheim` too, and step 4 uses the off-site URL (keep it in your password manager too):
 
 ```sh
 export RESTIC_REPOSITORY='rest:http://tom:<PW>@<JOSH_WG_IP>:<PORT>/tom/'
-sudo -E restic restore latest --host homelab --tag host-keys --target /
+restic restore latest --host homelab --tag host-keys --target /mnt
 ```
 
 You need the wg-discord tunnel up to reach it. The off-site copy has

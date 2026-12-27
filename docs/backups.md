@@ -53,7 +53,7 @@ format modes on homelab**; that file only generates `fileSystems`.
 | radicale | `/var/lib/radicale` | |
 | nix-serve | `/var/cache-priv-key.pem` | binary cache signing key |
 | libvirt | `/var/lib/libvirt` | VM disk images excluded |
-| host-keys | SSH host key, `/etc/wireguard`, `~tom/.wireguard` | the SSH host key decrypts all agenix secrets |
+| host-keys | SSH host key, `/etc/wireguard`, `~tom/.wireguard`, `/var/lib/nixos` | the SSH host key decrypts all agenix secrets; `/var/lib/nixos` keeps user/group IDs stable across a reinstall |
 | valheim | `/data/services/valheim/saves` | world saves, stopped |
 | home-assistant | its configDir | only while HA is enabled (currently off) |
 

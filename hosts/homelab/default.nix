@@ -60,13 +60,16 @@
   };
 
   # Secrets that live outside agenix and can't be regenerated. The host key is
-  # also what decrypts every agenix secret on this machine.
+  # also what decrypts every agenix secret on this machine. /var/lib/nixos has
+  # the user/group IDs NixOS assigned, so files on the pool keep their owners
+  # after a reinstall.
   custom.backups.host-keys = {
     paths = [
       "/etc/ssh/ssh_host_ed25519_key"
       "/etc/ssh/ssh_host_ed25519_key.pub"
       "/etc/wireguard"
       "/home/${username}/.wireguard"
+      "/var/lib/nixos"
     ];
     restore.removeExisting = false;
   };
