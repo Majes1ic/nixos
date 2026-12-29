@@ -55,7 +55,7 @@ format modes on homelab**; that file only generates `fileSystems`.
 | libvirt | `/var/lib/libvirt` | VM disk images excluded |
 | host-keys | SSH host key, `/etc/wireguard`, `~tom/.wireguard`, `/var/lib/nixos` | the SSH host key decrypts all agenix secrets; `/var/lib/nixos` keeps user/group IDs stable across a reinstall |
 | valheim | `/data/services/valheim/saves` | world saves, stopped |
-| home-assistant | its configDir | only while HA is enabled (currently off) |
+| home-assistant | `/var/lib/hass` | stopped during backup |
 
 Not backed up: the rest of `/data/media`, caches, Caddy certificates,
 Redis, bentopdf (stateless), and home directories.
