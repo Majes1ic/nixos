@@ -65,6 +65,12 @@
     };
   };
 
+  # The endpoint is a hostname, so starting fails if DNS isn't up yet at boot.
+  systemd.services.wg-quick-wg-discord.serviceConfig = {
+    Restart = "on-failure";
+    RestartSec = 30;
+  };
+
   networking.firewall = {
     # allowedUDPPorts = [ 51820 ];
     interfaces.wg-air.allowedTCPPorts = [ 36780 ];
