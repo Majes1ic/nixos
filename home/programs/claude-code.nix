@@ -87,6 +87,15 @@ in
 
       showTurnDuration = true;
 
+      # /voice can't save its own toggle: settings.json is a read-only store path.
+      voice = {
+        enabled = true;
+        mode = "hold";
+      };
+
+      # Same as the Dynamic workflows row in /config; needed for /effort ultracode.
+      enableWorkflows = true;
+
       permissions.deny = [
         "Bash(sudo:*)"
         "Bash(nixos-rebuild switch:*)"
