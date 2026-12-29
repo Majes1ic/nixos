@@ -25,6 +25,7 @@
 
     ../../modules/programs/audio.nix
     ../../modules/programs/steam.nix
+    ../../modules/programs/vpn-browser.nix
 
     #../../modules/services/llama.nix
     #../../modules/services/sunshine.nix
