@@ -25,6 +25,9 @@ in
   "ntfyVars.age".publicKeys = [ homelab ];
   "todoReminderVars.age".publicKeys = [ homelab ];
 
+  # Sonos speaker addresses, see modules/services/home-assistant.nix
+  "homeAssistantSonos.age".publicKeys = [ homelab ];
+
   # Restic backups (modules/services/backups.nix, see docs/backups.md).
   # Consider adding your personal SSH key here too, otherwise these can only
   # be decrypted with homelab's host key, which you lose with the machine.

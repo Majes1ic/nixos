@@ -1,7 +1,12 @@
 # Home dashboard. Devices, accounts, the home location and dashboards are set up
 # in the web UI and live in configDir (backed up below), so nothing private ends
 # up in this public repo.
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.services.home-assistant;
 in
@@ -38,9 +43,46 @@ in
       "uptime_kuma"
       "jellyfin"
       "local_todo"
+      "holiday" # UK bank holidays
     ];
+
+    # Cards for the Home board dashboard
+    customLovelaceModules = with pkgs.home-assistant-custom-lovelace-modules; [
+      atomic-calendar-revive
+      kiosk-mode
+      mini-media-player
+    ];
+
     config = {
       default_config = { };
+
+      # Discovery does not work here, so Home Assistant would lose the speakers at
+      # every restart. The file has `media_player: { hosts: <ip>,<ip> }`.
+      sonos = "!include ${config.age.secrets.homeAssistantSonos.path}";
+
+      # Used by the Home board dashboard, or pick it under Profile > Theme
+      frontend.themes."Home board" = {
+        primary-color = "#7dd3fc";
+        accent-color = "#fbbf24";
+        primary-text-color = "#f1f5f9";
+        secondary-text-color = "#a8b5c8";
+        primary-background-color = "#0f172a";
+        secondary-background-color = "#1e293b";
+        card-background-color = "#1e293b";
+        divider-color = "rgba(255, 255, 255, 0.08)";
+        lovelace-background = "linear-gradient(135deg, #0f172a 0%, #1e2a4a 50%, #3b2a55 100%) fixed";
+        ha-card-background = "rgba(255, 255, 255, 0.07)";
+        ha-card-border-color = "rgba(255, 255, 255, 0.10)";
+        ha-card-border-radius = "20px";
+        ha-card-box-shadow = "0 8px 24px rgba(0, 0, 0, 0.25)";
+        # Text boxes
+        input-fill-color = "rgba(255, 255, 255, 0.06)";
+        input-ink-color = "#f1f5f9";
+        input-label-ink-color = "#a8b5c8";
+        mdc-text-field-fill-color = "rgba(255, 255, 255, 0.06)";
+        ha-color-form-background = "rgba(255, 255, 255, 0.06)";
+        ha-color-form-background-hover = "rgba(255, 255, 255, 0.10)";
+      };
 
       # Setting anything here would lock the name, location and units in the UI
       homeassistant.time_zone = null;
@@ -54,6 +96,12 @@ in
       "scene ui" = "!include scenes.yaml";
       "script ui" = "!include scripts.yaml";
     };
+  };
+
+  age.secrets.homeAssistantSonos = lib.mkIf cfg.enable {
+    file = ../../secrets/homeAssistantSonos.age;
+    owner = "hass";
+    group = "hass";
   };
 
   # The includes above have to exist
