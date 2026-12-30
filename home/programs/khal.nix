@@ -62,18 +62,23 @@ in
     '';
   };
 
-  # The next 7 days (or `agenda 14d`), then open tasks
+  # The next 7 days (or `agenda 14d`), then open tasks, highest priority first
   home.packages = [
     (pkgs.writeShellApplication {
       name = "agenda";
       runtimeInputs = [
         config.programs.khal.package
         config.programs.todoman.package
+        pkgs.coreutils
       ];
       text = ''
         khal list today "''${1:-7d}"
         printf '\nTo-do\n'
-        todo list
+        # todoman puts the most important last, and its --no-reverse mixes up tasks
+        # without a priority, so flip the list. The pipe would turn colour off.
+        color=never
+        if [ -t 1 ]; then color=always; fi
+        todo --color "$color" list | tac
       '';
     })
   ];
