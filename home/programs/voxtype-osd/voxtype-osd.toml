@@ -1,0 +1,5 @@
+name = "dots"
+version = "1.0.0"
+description = "Small pill with dots that swell with your voice"
+layout = "custom"
+qml_entry = "Dots.qml"

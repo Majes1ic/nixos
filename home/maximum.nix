@@ -13,6 +13,7 @@
     ./programs/zellij.nix
     ./programs/alacritty.nix
     ./programs/fluxer.nix
+    ./programs/voxtype.nix
   ];
 
   home.packages = with pkgs; [
