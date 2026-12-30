@@ -943,7 +943,7 @@ in
     '';
 
     home.packages = with pkgs; [
-      inputs.hyprscreenshot.packages.${pkgs.stdenv.hostPlatform.system}.hyprscreenshot
+      hyprscreenshot
       hyprlock
       brightnessctl
     ];
