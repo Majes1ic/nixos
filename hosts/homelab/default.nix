@@ -34,7 +34,6 @@
     ../../modules/services/home-assistant.nix
     ../../modules/services/calendar.nix
     ../../modules/services/ntfy.nix
-    ../../modules/services/todo-reminder.nix
     ../../modules/services/claude-prompts.nix
     ../../modules/services/trilium.nix
     ../../modules/services/pdf.nix

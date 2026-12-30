@@ -17,7 +17,6 @@
       auth-default-access = "deny-all";
       auth-access = [
         "tom:*:read-write"
-        "todo-reminder:todo:write-only"
       ];
     };
   };

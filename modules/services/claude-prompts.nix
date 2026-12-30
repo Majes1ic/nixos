@@ -141,7 +141,11 @@ in
       '';
     };
 
-    # Uses the todo-reminder ntfy user, which may only write to these topics
+    # NTFY_TOKEN. It also has MEMOS_TOKEN and MEMO_NAME from the old to-do
+    # reminder, which nothing uses any more.
+    age.secrets.todoReminderVars.file = ../../secrets/todoReminderVars.age;
+
+    # Uses the todo-reminder ntfy user, which may only write to this topic
     services.ntfy-sh.settings.auth-access = [ "todo-reminder:claude:write-only" ];
 
     systemd.services = lib.mapAttrs' (
