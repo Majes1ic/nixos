@@ -1,4 +1,9 @@
-{ lib, username, ... }:
+{
+  lib,
+  pkgs,
+  username,
+  ...
+}:
 {
   imports = [
     ./hardware-configuration.nix
@@ -40,6 +45,45 @@
     #../../modules/services/teamspeak3.nix
     #../../modules/services/dashy.nix
   ];
+
+  # Llama Chat, which runs on maximum, so it only works while that PC is on
+  custom.services.caddy.virtualHosts."llm.494203.xyz".extraConfig = ''
+    reverse_proxy 192.168.88.44:11111
+  '';
+
+  # Whisper on the GTX 1060. The normal package has no CUDA support, and CUDA 12 is
+  # the last version that supports this card. compute_61 lets newer cards run it
+  # too, to test it on maximum.
+  services.wyoming.faster-whisper = {
+    package =
+      let
+        ctranslate2-cpp =
+          (pkgs.ctranslate2.override {
+            withCUDA = true;
+            withCuDNN = false; # no longer supports the GTX 1060, and is optional
+            cudaPackages = pkgs.cudaPackages_12;
+          }).overrideAttrs
+            (old: {
+              cmakeFlags = builtins.filter (flag: !lib.hasInfix "CUDA_NVCC_FLAGS" flag) old.cmakeFlags ++ [
+                (lib.cmakeFeature "CUDA_NVCC_FLAGS" "-gencode=arch=compute_61,code=sm_61;-gencode=arch=compute_61,code=compute_61")
+              ];
+            });
+      in
+      pkgs.wyoming-faster-whisper.override {
+        python3Packages = pkgs.python3Packages.overrideScope (
+          _: prev: { ctranslate2 = prev.ctranslate2.override { inherit ctranslate2-cpp; }; }
+        );
+      };
+    servers.home = {
+      device = "cuda";
+      model = "small.en";
+      # The default, float16, needs a newer card
+      extraArgs = [
+        "--compute-type"
+        "int8_float32"
+      ];
+    };
+  };
 
   custom.services.backups = {
     server.enable = true;

@@ -61,6 +61,7 @@ in
       "local_todo"
       "holiday" # UK bank holidays
       "mcp_server" # lets Claude Code look up devices
+      "wyoming" # Piper and Whisper, below
     ];
 
     # Cards for the Home board dashboard
@@ -113,6 +114,24 @@ in
       "scene ui" = "!include scenes.yaml";
       "script ui" = "!include scripts.yaml";
     };
+  };
+
+  # Text to speech that stays on this machine. Add it in the web UI: Wyoming
+  # Protocol, host 127.0.0.1, port 10200. The voice is downloaded at first start.
+  services.wyoming.piper.servers.home = lib.mkIf cfg.enable {
+    enable = true;
+    uri = "tcp://127.0.0.1:10200";
+    voice = "en_GB-alba-medium";
+    zeroconf.enable = false;
+  };
+
+  # Speech to text, also only on this machine. Add it the same way, with port
+  # 10300. The host sets the model, and the package for its graphics card.
+  services.wyoming.faster-whisper.servers.home = lib.mkIf cfg.enable {
+    enable = true;
+    uri = "tcp://127.0.0.1:10300";
+    language = "en";
+    zeroconf.enable = false;
   };
 
   age.secrets.homeAssistantSonos = lib.mkIf cfg.enable {

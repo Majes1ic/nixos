@@ -27,11 +27,17 @@
     ../../modules/programs/steam.nix
     ../../modules/programs/vpn-browser.nix
 
-    #../../modules/services/llama.nix
+    ../../modules/services/llama.nix
     #../../modules/services/sunshine.nix
   ];
 
   custom.virtualisation.graphicalVM = true;
+
+  # RTX 3080 (10 GB). Building for this card only is much quicker.
+  services.ollama = {
+    package = pkgs.ollama-cuda.override { cudaArches = [ "sm_86" ]; };
+    loadModels = [ "qwen3.5:9b" ];
+  };
 
   environment.systemPackages = with pkgs; [
     lm_sensors
@@ -76,6 +82,8 @@
     # allowedUDPPorts = [ 51820 ];
     interfaces.wg-air.allowedTCPPorts = [ 36780 ];
     interfaces.wg-air.allowedUDPPorts = [ 36780 ];
+    # Llama Chat, only for Caddy on the homelab
+    extraCommands = "iptables -A nixos-fw -p tcp -s 192.168.88.253 --dport 11111 -j nixos-fw-accept";
   };
 
   programs.zsh.shellAliases = {
