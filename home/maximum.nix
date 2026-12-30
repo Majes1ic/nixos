@@ -14,6 +14,7 @@
     ./programs/alacritty.nix
     ./programs/fluxer.nix
     ./programs/voxtype.nix
+    ./programs/khal.nix
   ];
 
   home.packages = with pkgs; [
