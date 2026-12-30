@@ -1,7 +1,7 @@
 { config, ... }:
 {
-  # `user:bcrypt` line. The user name must stay `tom`: calendars are stored
-  # under /tom/, and each user only sees their own.
+  # `user:bcrypt` lines for `tom` and `claude`. The name `tom` must stay:
+  # calendars are stored under /tom/. See `rights` for who sees what.
   age.secrets.radicaleHtpasswd = {
     file = ../../secrets/radicaleHtpasswd.age;
     owner = "radicale";
@@ -19,6 +19,31 @@
         type = "htpasswd";
         htpasswd_filename = config.age.secrets.radicaleHtpasswd.path;
         htpasswd_encryption = "bcrypt";
+      };
+    };
+    rights = {
+      # Everyone gets their own calendars and lists
+      root = {
+        user = ".+";
+        collection = "";
+        permissions = "R";
+      };
+      principal = {
+        user = ".+";
+        collection = "{user}";
+        permissions = "RW";
+      };
+      collections = {
+        user = ".+";
+        collection = "{user}/[^/]+";
+        permissions = "rw";
+      };
+      # Claude Code can also use my to-do list, but not my calendars. The `d`
+      # stops it from deleting the whole list.
+      claude-todo = {
+        user = "claude";
+        collection = "tom/todo";
+        permissions = "rwd";
       };
     };
   };
