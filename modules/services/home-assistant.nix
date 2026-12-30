@@ -20,6 +20,22 @@ in
     };
   };
 
+  # Needed by mcp_server. Its tests stop on a warning from newer pytest-asyncio
+  # versions unless this option is set.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+        (_pyFinal: pyPrev: {
+          aiohttp-sse = pyPrev.aiohttp-sse.overridePythonAttrs (old: {
+            pytestFlags = (old.pytestFlags or [ ]) ++ [
+              "--override-ini=asyncio_default_fixture_loop_scope=function"
+            ];
+          });
+        })
+      ];
+    })
+  ];
+
   services.home-assistant = {
     enable = true;
     # Integrations that can be added in the web UI
@@ -44,6 +60,7 @@ in
       "jellyfin"
       "local_todo"
       "holiday" # UK bank holidays
+      "mcp_server" # lets Claude Code look up devices
     ];
 
     # Cards for the Home board dashboard
