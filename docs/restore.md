@@ -143,8 +143,8 @@ unmount. Put files back the same way as in [section 2](#2-restore-single-files).
 
 | Job | Service unit | Notes |
 |---|---|---|
-| memos | `memos` | |
-| trilium | `trilium-server` | |
+| memos | `memos` | Removed from the config on 2026-12-30. Old snapshots remain, so add the module back before restoring. |
+| trilium | `trilium-server` | Removed from the config on 2026-12-30. Old snapshots remain, so add the module back before restoring. |
 | jellyfin | `jellyfin` | Users, watch history, settings. Artwork isn't backed up; Jellyfin re-downloads it. |
 | unifi | `unifi` | Only `/var/lib/unifi/data`. The UniFi UI's own backups (Settings → System → Backups) also work and are often simpler. |
 | immich | `immich-server` | The photo library. **Not wiped** before restoring, files are only added or overwritten. Local only, never off-site. |

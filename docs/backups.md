@@ -47,7 +47,6 @@ format modes on homelab**; that file only generates `fileSystems`.
 | filebrowser | `/var/lib/filebrowser`, `/data/srv/caddyfileserver` | stopped |
 | calibre-web | `/var/lib/calibre-web` | app DB only, stopped |
 | unifi | `/var/lib/unifi/data` | includes the embedded MongoDB, stopped |
-| memos, trilium | `/var/lib/memos`, `/var/lib/trilium` | stopped |
 | uptime-kuma, seerr, prowlarr | `/var/lib/private/…` | DynamicUser, stopped |
 | radarr, sonarr, bazarr | `/var/lib/…` | MediaCover and logs excluded, stopped |
 | radicale | `/var/lib/radicale` | |

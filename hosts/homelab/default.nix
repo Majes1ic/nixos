@@ -25,7 +25,6 @@
     ../../modules/services/monitoring.nix
     ../../modules/services/unifi.nix
     ../../modules/services/binary_cache.nix
-    ../../modules/services/memos.nix
     #../../modules/services/minecraftserver.nix
     ../../modules/services/valheim.nix
     ../../modules/services/uptime-kuma.nix
@@ -35,7 +34,6 @@
     ../../modules/services/calendar.nix
     ../../modules/services/ntfy.nix
     ../../modules/services/claude-prompts.nix
-    ../../modules/services/trilium.nix
     ../../modules/services/pdf.nix
     ../../modules/services/music.nix
     #../../modules/services/matrix.nix

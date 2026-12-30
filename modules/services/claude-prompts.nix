@@ -118,7 +118,6 @@ in
             ++ lib.optional services.unifi.enable services.unifi.unifiPackage
             ++ lib.optional services.grafana.enable services.grafana.package
             ++ lib.optional services.ntfy-sh.enable services.ntfy-sh.package
-            ++ lib.optional services.memos.enable services.memos.package
             ++ lib.optional services.uptime-kuma.enable services.uptime-kuma.package;
           in
           lib.concatMapStringsSep "\n" (p: "- ${lib.getName p} ${lib.getVersion p}") packages
