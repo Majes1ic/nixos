@@ -12,6 +12,112 @@
 }:
 let
   passwordFile = "${config.xdg.configHome}/radicale/tom-password";
+
+  # Open tasks, soonest due date first, tasks without one last (todoman can't put
+  # those last itself). Takes `always` or `never` for colour.
+  agendaTasks = pkgs.writeShellApplication {
+    name = "agenda-tasks";
+    runtimeInputs = [
+      config.programs.todoman.package
+      pkgs.coreutils
+      pkgs.gnugrep
+    ];
+    text = ''
+      tasks=$(todo --color "$1" list --sort due | tac)
+      grep -vF '(no due date)' <<< "$tasks" || true
+      grep -F '(no due date)' <<< "$tasks" || true
+    '';
+  };
+
+  # The next 7 days (or `agenda 14d`), then open tasks by due date
+  agenda = pkgs.writeShellApplication {
+    name = "agenda";
+    runtimeInputs = [
+      agendaTasks
+      config.programs.khal.package
+      pkgs.coreutils
+    ];
+    text = ''
+      color=never
+      if [ -t 1 ]; then color=always; fi
+      # Both are slow to start, so load the tasks while khal runs
+      exec 3< <(agenda-tasks "$color")
+      khal list today "''${1:-7d}"
+      printf '\nTo-do\n'
+      cat <&3
+    '';
+  };
+
+  # Ticks off one line of the task list. Task numbers can change when a sync comes
+  # in, so it does nothing if that exact line is no longer in the list.
+  agendaDone = pkgs.writeShellApplication {
+    name = "agenda-done";
+    runtimeInputs = [
+      agendaTasks
+      config.programs.todoman.package
+      pkgs.gnugrep
+      pkgs.gnused
+      pkgs.systemd
+    ];
+    text = ''
+      read -r line <<< "$1" # trims spaces
+      id=$(sed -nE 's/^\[ \] ([0-9]+) .*/\1/p' <<< "$line")
+      [ -n "$id" ] || exit 0
+      tasks=$(agenda-tasks never | sed 's/ *$//')
+      grep -qxF -- "$line" <<< "$tasks" || exit 0
+      todo "done" "$id"
+      systemctl --user start --no-block vdirsyncer.service || true
+    '';
+  };
+
+  # Events on top, tasks to pick from below. Opens with what it showed last time,
+  # then refreshes. The copies are in memory only, so they are gone after a reboot.
+  agendaMenu = pkgs.writeShellApplication {
+    name = "agenda-menu";
+    runtimeInputs = [
+      agendaTasks
+      agendaDone
+      config.programs.khal.package
+      pkgs.coreutils
+      pkgs.fzf
+      pkgs.gnused
+    ];
+    text = ''
+      umask 077
+      export AGENDA_CACHE="$XDG_RUNTIME_DIR/agenda"
+      mkdir -p "$AGENDA_CACHE"
+      touch "$AGENDA_CACHE/events" "$AGENDA_CACHE/tasks"
+      # fzf runs these, so they must stay unexpanded here
+      # shellcheck disable=SC2016
+      events='khal --color list --day-format "{cyan}{bold}{name}, {date-long}{reset}" today 7d | tee "$AGENDA_CACHE/events"'
+      # Grey numbers and cyan dates. Overdue dates stay red.
+      # shellcheck disable=SC2016
+      tasks='agenda-tasks always | sed -E "s/^\\[ \\] [0-9]+/\x1b[90m&\x1b[0m/; s/\x1b\[37m/\x1b[36m/" | tee "$AGENDA_CACHE/tasks"'
+      SHELL=${pkgs.runtimeShell} fzf --ansi --no-sort --no-input --layout=reverse --no-info \
+        --color='dark,fg:-1,bg:-1,gutter:-1,header:-1,fg+:#ffffff:bold,bg+:#303030,pointer:#268bd2,footer:#808080,footer-border:#808080' \
+        --pointer='>' --gutter=' ' --header-border=none \
+        --header="$(cat "$AGENDA_CACHE/events")" \
+        --footer='d: tick off   j/k: move   q: close' \
+        --bind "load:unbind(load)+bg-transform-header($events)+reload-sync($tasks)" \
+        --bind "d:execute-silent(agenda-done {})+reload-sync($tasks)" \
+        --bind 'j:down,k:up,q:abort,enter:ignore' \
+        < "$AGENDA_CACHE/tasks" || true
+    '';
+  };
+
+  # Opens the menu in a floating terminal, or closes it if it's already open
+  agendaPopup = pkgs.writeShellApplication {
+    name = "agenda-popup";
+    runtimeInputs = [
+      agendaMenu
+      config.programs.alacritty.package
+      pkgs.procps
+    ];
+    text = ''
+      if pkill -f 'alacritty --class agenda-popup'; then exit; fi
+      exec alacritty --class agenda-popup --title Agenda -e agenda-menu
+    '';
+  };
 in
 {
   accounts.calendar = {
@@ -79,26 +185,18 @@ in
     '';
   };
 
-  # The next 7 days (or `agenda 14d`), then open tasks, highest priority first
-  home.packages = [
-    (pkgs.writeShellApplication {
-      name = "agenda";
-      runtimeInputs = [
-        config.programs.khal.package
-        config.programs.todoman.package
-        pkgs.coreutils
-      ];
-      text = ''
-        khal list today "''${1:-7d}"
-        printf '\nTo-do\n'
-        # todoman puts the most important last, and its --no-reverse mixes up tasks
-        # without a priority, so flip the list. The pipe would turn colour off.
-        color=never
-        if [ -t 1 ]; then color=always; fi
-        todo --color "$color" list | tac
-      '';
+  home.packages = [ agenda ];
+
+  # Super+Shift+Tab shows or hides the agenda
+  wayland.windowManager.hyprland.extraConfig = lib.mkAfter ''
+    hl.window_rule({
+        match = { class = "^agenda-popup$" },
+        float = true,
+        center = true,
+        size = { 900, 900 },
     })
-  ];
+    hl.bind("SUPER + SHIFT + TAB", hl.dsp.exec_cmd("${lib.getExe agendaPopup}"))
+  '';
 
   programs.khal = {
     enable = true;
