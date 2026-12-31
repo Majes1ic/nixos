@@ -156,6 +156,9 @@ in
       Address = "127.0.0.1";
       Port = ports.navidrome;
       MusicFolder = "${mediaDir}/music";
+      # Default is 48h since last use. Feishin can't save the password on Hyprland
+      # (no keyring), so it had to log in again after two days unused.
+      SessionTimeout = "720h";
     };
   };
   systemd.services.navidrome.serviceConfig.SupplementaryGroups = [ "media" ];
