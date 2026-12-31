@@ -12,6 +12,7 @@
     ./programs/zellij.nix
     ./programs/alacritty.nix
     ./programs/fluxer.nix
+    ./programs/khal.nix
   ];
 
   home.packages = with pkgs; [
