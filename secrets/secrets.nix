@@ -21,6 +21,12 @@ in
   # htpasswd line (bcrypt) for Radicale, see modules/services/calendar.nix
   "radicaleHtpasswd.age".publicKeys = [ homelab ];
 
+  # Radicale password of `tom`, see modules/programs/calendar-client.nix
+  "radicalePassword.age".publicKeys = [
+    maximum
+    probook
+  ];
+
   # env files, see modules/services/ntfy.nix and claude-prompts.nix
   "ntfyVars.age".publicKeys = [ homelab ];
   "todoReminderVars.age".publicKeys = [ homelab ];

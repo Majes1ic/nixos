@@ -24,6 +24,7 @@
     ../../modules/system/virtualisation.nix
 
     ../../modules/programs/audio.nix
+    ../../modules/programs/calendar-client.nix
     ../../modules/programs/steam.nix
     ../../modules/programs/vpn-browser.nix
 

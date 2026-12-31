@@ -2,17 +2,18 @@
 # `agenda` for both. vdirsyncer keeps local copies in ~/.local/share/calendars in
 # step with Radicale.
 #
-# Once per machine: put the Radicale password in the file below (chmod 600), then
-# run `vdirsyncer discover && vdirsyncer sync`. The timer does nothing before that.
+# The host must import modules/programs/calendar-client.nix for the password.
+#
+# Once per machine: run `vdirsyncer discover && vdirsyncer sync`. The timer does
+# nothing before that.
 {
   lib,
   pkgs,
   config,
+  osConfig,
   ...
 }:
 let
-  passwordFile = "${config.xdg.configHome}/radicale/tom-password";
-
   # Open tasks, soonest due date first, tasks without one last (todoman can't put
   # those last itself). Takes `always` or `never` for colour.
   agendaTasks = pkgs.writeShellApplication {
@@ -129,7 +130,7 @@ in
         userName = "tom";
         passwordCommand = [
           (lib.getExe' pkgs.coreutils "cat")
-          passwordFile
+          osConfig.age.secrets.radicalePassword.path
         ];
       };
       vdirsyncer = {

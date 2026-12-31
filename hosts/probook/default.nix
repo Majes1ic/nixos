@@ -23,6 +23,7 @@
     ../../modules/system/virtualisation.nix
 
     ../../modules/programs/audio.nix
+    ../../modules/programs/calendar-client.nix
   ];
 
   custom.virtualisation.graphicalVM = true;
