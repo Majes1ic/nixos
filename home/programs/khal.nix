@@ -43,6 +43,23 @@ in
         type = "discover";
       };
     };
+
+    # Bank holidays in England and Wales, read-only
+    accounts.holidays = {
+      remote = {
+        type = "http";
+        url = "https://www.gov.uk/bank-holidays/england-and-wales.ics";
+      };
+      vdirsyncer = {
+        enable = true;
+        conflictResolution = "remote wins";
+      };
+      khal = {
+        enable = true;
+        readOnly = true;
+        color = "#f2a0b5";
+      };
+    };
   };
 
   programs.vdirsyncer.enable = true;
