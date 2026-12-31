@@ -63,7 +63,7 @@
 
     # No wg-home here: maximum is always on the home LAN, and being on the
     # tunnel too made replies to VPN clients (e.g. the probook) leave the
-    # wrong way. VPN clients reach it at 192.168.88.44 via the router, like
+    # wrong way. VPN clients reach it at 192.168.88.251 via the router, like
     # homelab.
 
     wg-air = {

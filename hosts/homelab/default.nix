@@ -48,7 +48,7 @@
 
   # Llama Chat, which runs on maximum, so it only works while that PC is on
   custom.services.caddy.virtualHosts."llm.494203.xyz".extraConfig = ''
-    reverse_proxy 192.168.88.44:11111
+    reverse_proxy 192.168.88.251:11111
   '';
 
   # Whisper on the GTX 1060. The normal package has no CUDA support, and CUDA 12 is
